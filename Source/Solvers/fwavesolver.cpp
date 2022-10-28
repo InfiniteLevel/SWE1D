@@ -40,8 +40,7 @@ vec delta_flux(double hl, double ul, double hr, double ur){
 }
 
 vec cal_alphas(vec r_Roe_1, vec r_Roe_2, vec delta_flux){
-    double coefficient = 1/(r_Roe_2.second-r_Roe_1.second);
-    
+    two_by_two_matrix 
 }
 /**
 double inverse_2x2_matrix(double m[2][2]){
