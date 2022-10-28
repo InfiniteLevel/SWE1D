@@ -1,4 +1,5 @@
 #include "fwavesolver.h"
+#include "two_by_two_matrix.cpp"
 
 const double g = 9.81;
 
@@ -24,3 +25,39 @@ vec roe_eigenvalue_solve(double h_Roe, double u_roe){
     double root = sqrt(g*h_Roe);
     return vec{u_roe - root, u_roe + root};
 }
+//input: h,u; not h,hu
+vec flux(double h, double u) {
+    return vec{h * u,
+    h * u * u + 0.5 * g * h * h};
+    
+}
+
+vec delta_flux(double hl, double ul, double hr, double ur){
+    vec f_r = flux(hr, ur);
+    vec f_l = flux(hl, ul);
+    return vec{f_r.first - f_l.first, f_r.second - f_l.second};
+    // return flux(hr,ur).operator=- flux(hl,ul);
+}
+
+vec cal_alphas(vec r_Roe_1, vec r_Roe_2, vec delta_flux){
+    double coefficient = 1/(r_Roe_2.second-r_Roe_1.second);
+    
+}
+/**
+double inverse_2x2_matrix(double m[2][2]){
+    //double a = m[0][0];
+    //double b = m[0][1];
+    //double c = m[1][0];
+    //double d = m[1][1];
+
+    double coefficient = 1 / (a*d - b*c);
+    double m_inv[2][2];
+    m_inv[0][0] = coefficient * d;
+    m_inv[0][1] = coefficient * c * (-1);
+    m_inv[1][0] = coefficient * b * (-1);
+    m_inv[1][1] = coefficient * a;
+
+
+    return m_inv;
+}
+*/
