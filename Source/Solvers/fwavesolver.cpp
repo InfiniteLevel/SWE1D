@@ -36,11 +36,12 @@ vec delta_flux(double hl, double ul, double hr, double ur){
     vec f_r = flux(hr, ur);
     vec f_l = flux(hl, ul);
     return vec{f_r.first - f_l.first, f_r.second - f_l.second};
-    // return flux(hr,ur).operator=- flux(hl,ul);
 }
 
 vec cal_alphas(vec r_Roe_1, vec r_Roe_2, vec delta_flux){
-    two_by_two_matrix 
+    two_by_two_matrix m{r_Roe_1.first, r_Roe_2.first, r_Roe_1.second, r_Roe_2.second};
+    m.inverse();
+    return m*delta_flux;
 }
 /**
 double inverse_2x2_matrix(double m[2][2]){

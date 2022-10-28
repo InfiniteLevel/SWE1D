@@ -10,6 +10,13 @@ class two_by_two_matrix {
         double c;
         double d;
 
+        two_by_two_matrix(double a, double b, double c, double d) {
+          this->a = a;
+          this->b = b;
+          this->c = c;
+          this->d = d;
+        }
+
         void inverse(){
             double coefficient = 1 / (a * d - b * c);
             double a_new = coefficient * d;
@@ -23,7 +30,7 @@ class two_by_two_matrix {
         }
 
 
-        vec matrixVectorMul (vec v){
+        vec operator*(const vec v) const{
             return vec{a*v.first + b*v.second,c*v.first+d*v.second};
         }
 };
