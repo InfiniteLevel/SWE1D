@@ -1,4 +1,5 @@
 #include "fwavesolver.h"
+#include <memory>
 
 class matrix_2x2 {
     public:
