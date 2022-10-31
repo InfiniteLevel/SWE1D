@@ -12,19 +12,20 @@ class FWaveSolver {
         using vec_2 = std::pair<RealType, RealType>;
         using vec_update = std::pair<vec_2, vec_2>;
         /**
-         * @brief Beschreibung
+         * @brief Wrapper method: Computes the Net-Updates of columns left and right to the edge 
+         * in complience to the method signature used by WavePropagationBlock
          * 
-         * @param h_l left hight
-         * @param h_r 
-         * @param hu_l 
-         * @param hu_r 
-         * @param b_1 
-         * @param b_2 
-         * @param hNetUpdatesLeft 
-         * @param hNetUpdatesRight 
-         * @param huNetUpdatesLeft 
-         * @param huNetUpdatesRight 
-         * @param maxEdgeSpeed 
+         * @param h_l left hight column
+         * @param h_r right hight column
+         * @param hu_l momentum left column
+         * @param hu_r momentum right column
+         * @param b_1 bathymetry left column
+         * @param b_2 bathymetry right column 
+         * @param hNetUpdatesLeft hight change of left column
+         * @param hNetUpdatesRight hight change of right column
+         * @param huNetUpdatesLeft momentum change of left column
+         * @param huNetUpdatesRight momentum change of left column
+         * @param maxEdgeSpeed fastest absolute wave speed (Eigenvalue)
          * @return vec_2 
          */
         vec_2 computeNetUpdates(RealType h_l, RealType h_r, RealType hu_l, RealType hu_r, RealType b_1, RealType b_2,
@@ -43,7 +44,7 @@ class FWaveSolver {
             }else if(lambda_1 > 0 && lambda_2 > 0){
                 lambda_1 = 0;
             }
-            maxEdgeSpeed = std::max(std::abs(lambda_1), std::abs(lambda_2));
+            maxEdgeSpeed = std::max(std::fabs(lambda_1), std::fabs(lambda_2));
             return vec_2{lambda_1, lambda_2};
          }
 
@@ -51,6 +52,15 @@ class FWaveSolver {
         
         constexpr RealType g = 9.81;
         
+        /**
+         * @brief In-depth method that computes the Net-Updates of left and right finite volume column
+         * 
+         * @param q_l Quantities of the left Column (hight and momentum)
+         * @param q_r Quantities of the right Column (hight and momentum)
+         * @param lambda_1 Eigenvalue of the left-going wave
+         * @param lambda_2 Eigenvalue of the right-going wave
+         * @return vec_update [A-DQ,A+DQ], two Vectors returned as a pair.
+         */
         vec_update fwave_solve(vec_2 q_l, vec_2 q_r, RealType& lambda_1, Realtype& lambda_2) {
 
             RealType h_Roe{0.5 * (q_l.first + q_r.first)};
@@ -92,20 +102,53 @@ class FWaveSolver {
                 }
                 return solution;
         }
-        // TODO: Evtl fix return value
-        vec_2 roe_eigenvalue_solve(const RealType h_Roe, const RealType u_roe) {
-          RealType root = sqrt(g * h_Roe);
+        
+        /**
+         * @brief Computes the Roe-Eigenvalues to approximate the true wave speed
+         * 
+         * @param h_roe Roe hight
+         * @param u_roe particle velocity
+         * @return vec_2 [lam1,lam2], a pair of both Roe-Eigenvalues
+         */
+        vec_2 roe_eigenvalue_solve(const RealType h_roe, const RealType u_roe) {
+          RealType root = sqrt(g * h_roe);
+          // TODO: Evtl fix return value
           return vec_2{u_roe - root, u_roe + root};
         }
+
         // input: h,u; not h,hu
+        /**
+         * @brief Applies the flux function to receive a 2x1 vector based on hight and velocity
+         * 
+         * @param h hight of the wave to the ocean ground
+         * @param u velocity of the wave 
+         * @return vec_2 [hu,0.5hu^2+gh^2], a vector, namely the flux function with set parameters
+         */
         vec_2 flux(const RealType h, const RealType u) { return vec_2{h * u, h * u * u + 0.5 * g * h * h}; }
 
+        /**
+         * @brief Computes the difference between the right and left flux-funtion as f_r - f_l
+         * 
+         * @param hl hight of left column
+         * @param ul velocity in left column
+         * @param hr hight of right column
+         * @param ur velocity in right column 
+         * @return vec_2 The delta f between the right and left flux-function
+         */
         vec_2 delta_flux(RealType hl, RealType ul, RealType hr, RealType ur) {
         vec_2 f_r = flux(hr, ur);
         vec_2 f_l = flux(hl, ul);
         return vec_2{f_r.first - f_l.first, f_r.second - f_l.second};
         }
 
+        /**
+         * @brief Computes the alpha-vector, [a_1,a_2]^T, based on the Roe Eigenvalues and the delta flux function
+         * 
+         * @param r_Roe_1 left Roe Eigenvalue
+         * @param r_Roe_2 right Roe Eigenvalue
+         * @param delta_flux delta flux function, previously calculated with f(q_r) and f(q_l)
+         * @return vec_2 [a_1,a_2]^T, the Eigencoefficients of the corresponding Eigenvectors
+         */
         vec_2 cal_alphas(vec_2 r_Roe_1, vec_2 r_Roe_2, vec_2 delta_flux) {
           matrix_2x2 m{r_Roe_1.first, r_Roe_2.first, r_Roe_1.second, r_Roe_2.second};
           m.inverse();

@@ -4,6 +4,15 @@
 template <class RealType>
 class matrix_2x2 {
     public:
+    /**
+     * @brief Construct a new 2x2 matrix [Row,Column]
+     * (0,0 | 0,1)  
+     * (1,0 | 1,1)
+     * @param a Entry [0,0]
+     * @param b Entry [0,1]
+     * @param c Entry [1,0]
+     * @param d Entry [1,1]
+     */
       matrix_2x2(RealType a, RealType b, RealType c, RealType d) {
           _data = std::unique_ptr<RealType[]>(new RealType[4]);
           _data[0] = a;
@@ -12,6 +21,10 @@ class matrix_2x2 {
           _data[3] = d;
         }
 
+        /**
+         * @brief invert the matrix-object.
+         * 
+         */
         void inverse(){
             RealType coefficient = 1 / (_data[0] * _data[3] - _data[1] * _data[2]);
             std::unique_ptr<RealType[]> inverse_matrix(new RealType[4]);
@@ -23,11 +36,26 @@ class matrix_2x2 {
         }
 
 
-        //Todo: maybe make prettier
-        // Matrix indices:
-        // (00, 01)
-        // (10, 11)
+        
+        /**
+         * @brief Retrieve matrix content at concrete indices
+         * 
+         * @param i1 Row index
+         * @param i2 Column index
+         * @return RealType Content of cell [i1,i2]
+         */
         RealType get(int i1, int i2) {
+          //Todo: maybe make prettier
+          /*
+          //Bounds check:
+          //Theoretically undefined behavior for negative inputs (C++ standard), therefore fix signature
+          if(((i1>>1) != 0) || ((i2>>1) != 0)){
+            throw std::exception();
+          }
+          //Strided _data-Access:
+          return _data[i1*2+i2]; 
+          */
+          
           if (i1 == 0) {
             if (i2 == 0) {
               return _data[0];
@@ -47,6 +75,11 @@ class matrix_2x2 {
           throw std::exception();
         }
 
+        /**
+         * @brief Wrapper method for retrieving matrix content; Accepts the indices as int-pair 
+         * @param i The int-std::pair
+         * @return RealType Content of cell [pair.first,pair.second] 
+         */
         RealType get(std::pair<int, int> (i)) {
           return get(i.first, i.second);
         }
