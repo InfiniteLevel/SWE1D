@@ -57,6 +57,11 @@ namespace Scenarios {
      * @return Initial water height at pos
      */
     unsigned int getHeight(unsigned int pos) const;
+
+    /**
+     * @return Initial water momentum at pos
+     */
+    int getMomentum(unsigned int pos) const;
   };
 
 } // namespace Scenarios

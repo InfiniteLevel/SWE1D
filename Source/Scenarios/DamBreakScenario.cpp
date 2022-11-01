@@ -36,6 +36,12 @@
 
 #include "DamBreakScenario.hpp"
 
+constexpr int h_l = 15;
+constexpr int h_r = 10;
+
+constexpr int hu_l = 0;
+constexpr int hu_r = 0;
+
 Scenarios::DamBreakScenario::DamBreakScenario(unsigned int size):
   size_(size) {}
 
@@ -43,8 +49,17 @@ RealType Scenarios::DamBreakScenario::getCellSize() const { return RealType(1000
 
 unsigned int Scenarios::DamBreakScenario::getHeight(unsigned int pos) const {
   if (pos <= size_ / 2) {
-    return 15;
+    return h_l;
   }
 
-  return 10;
+  return h_r;
+}
+
+//For having a consitent interface for all scenarios, as some scenarios require initial momentum different from 0
+int Scenarios::DamBreakScenario::getMomentum(unsigned int pos) const {
+  if (pos <= size_ / 2) {
+    return hu_l;
+  }
+
+  return hu_r;
 }

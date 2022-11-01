@@ -64,8 +64,8 @@ int main(int argc, char** argv) {
   // Initialize water height and momentum
   for (unsigned int i = 0; i < args.getSize() + 2; i++) {
     h[i] = scenario.getHeight(i);
+    hu[i] = scenario.getMomentum(i);
   }
-  std::memset(hu, 0, sizeof(RealType) * (args.getSize() + 2));
 
   // Create a writer that is responsible printing out values
   Writers::ConsoleWriter consoleWriter;
