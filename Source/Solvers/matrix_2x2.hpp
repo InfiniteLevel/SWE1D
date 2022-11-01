@@ -3,6 +3,7 @@
 
 template <class RealType>
 class matrix_2x2 {
+    using vec_2 = std::pair<RealType, RealType>;
     public:
     /**
      * @brief Construct a new 2x2 matrix [Row,Column]
@@ -23,7 +24,7 @@ class matrix_2x2 {
 
         /**
          * @brief invert the matrix-object.
-         * 
+         *
          */
         void inverse(){
             RealType coefficient = 1 / (_data[0] * _data[3] - _data[1] * _data[2]);
@@ -36,7 +37,7 @@ class matrix_2x2 {
         }
 
 
-        
+
         /**
          * @brief Retrieve matrix content at concrete indices
          * 
@@ -53,9 +54,9 @@ class matrix_2x2 {
             throw std::exception();
           }
           //Strided _data-Access:
-          return _data[i1*2+i2]; 
+          return _data[i1*2+i2];
           */
-          
+
           if (i1 == 0) {
             if (i2 == 0) {
               return _data[0];
@@ -78,14 +79,14 @@ class matrix_2x2 {
         /**
          * @brief Wrapper method for retrieving matrix content; Accepts the indices as int-pair 
          * @param i The int-std::pair
-         * @return RealType Content of cell [pair.first,pair.second] 
+         * @return RealType Content of cell [pair.first,pair.second]
          */
         RealType get(std::pair<int, int> (i)) {
           return get(i.first, i.second);
         }
 
         //maybe Solvers::FWaveSolver<RealType>::vec2
-        Solvers::vec2 operator*(const vec_2 v) const{
+        vec_2 operator*(const vec_2 v) const{
             return vec_2{_data[0]*v.first + _data[1]*v.second,
                        _data[2]*v.first+_data[3]*v.second};
         }

@@ -36,7 +36,7 @@
 
 #pragma once
 
-#include "FWaveSolver.hpp"
+#include "Solvers/FWaveSolver.hpp"
 
 #include "Tools/RealType.hpp"
 

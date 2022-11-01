@@ -50,7 +50,7 @@ class FWaveSolver {
 
     private:
         
-        constexpr RealType g = 9.81;
+        static constexpr RealType g = 9.81;
         
         /**
          * @brief In-depth method that computes the Net-Updates of left and right finite volume column
@@ -61,7 +61,7 @@ class FWaveSolver {
          * @param lambda_2 Eigenvalue of the right-going wave
          * @return vec_update [A-DQ,A+DQ], two Vectors returned as a pair.
          */
-        vec_update fwave_solve(vec_2 q_l, vec_2 q_r, RealType& lambda_1, Realtype& lambda_2) {
+        vec_update fwave_solve(vec_2 q_l, vec_2 q_r, RealType& lambda_1, RealType& lambda_2) {
 
             RealType h_Roe{0.5 * (q_l.first + q_r.first)};
             //auto& [h_l,hu_l] = q_l; //TODO
@@ -156,4 +156,4 @@ class FWaveSolver {
         }
 
 };
-};
+}
