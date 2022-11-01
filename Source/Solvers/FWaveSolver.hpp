@@ -112,7 +112,6 @@ class FWaveSolver {
          */
         vec_2 roe_eigenvalue_solve(const RealType h_roe, const RealType u_roe) {
           RealType root = sqrt(g * h_roe);
-          // TODO: Evtl fix return value
           return vec_2{u_roe - root, u_roe + root};
         }
 
