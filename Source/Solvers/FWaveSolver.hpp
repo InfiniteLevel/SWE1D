@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <cmath>
+#include <assert.h>
 #include "matrix_2x2.hpp"
 
 
@@ -65,11 +66,16 @@ class FWaveSolver {
 
             RealType h_Roe{0.5 * (q_l.first + q_r.first)};
             //auto& [h_l,hu_l] = q_l; //TODO
+
+            assert(q_l.first != 0);
+            assert(q_r.first != 0);
             RealType u_l   = q_l.second / q_l.first;
             RealType u_r   = q_r.second / q_r.first;
 
             RealType sqrt_h_r        = sqrt(q_l.first);
             RealType sqrt_h_l        = sqrt(q_r.first);
+
+            assert((sqrt_h_l + sqrt_h_r) != 0);
             RealType u_Roe           = (u_l * sqrt_h_l + (u_r * sqrt_h_r)) / (sqrt_h_l + sqrt_h_r);
             vec_2  roe_eigenvalues = roe_eigenvalue_solve(h_Roe, u_Roe);
             //return Lambdas by reference (return parameter)
@@ -111,6 +117,7 @@ class FWaveSolver {
          * @return vec_2 [lam1,lam2], a pair of both Roe-Eigenvalues
          */
         vec_2 roe_eigenvalue_solve(const RealType h_roe, const RealType u_roe) {
+          assert((g * h_roe) >= 0);
           RealType root = sqrt(g * h_roe);
           return vec_2{u_roe - root, u_roe + root};
         }

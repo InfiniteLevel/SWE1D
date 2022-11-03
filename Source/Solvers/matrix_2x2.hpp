@@ -1,5 +1,6 @@
 #include "FWaveSolver.hpp"
 #include <memory>
+#include <assert.h>
 
 template <class RealType>
 class matrix_2x2 {
@@ -27,6 +28,7 @@ class matrix_2x2 {
          *
          */
         void inverse(){
+            assert((_data[0] * _data[3] - _data[1] * _data[2]) != 0);
             RealType coefficient = 1 / (_data[0] * _data[3] - _data[1] * _data[2]);
             std::unique_ptr<RealType[]> inverse_matrix(new RealType[4]);
             inverse_matrix[0] = coefficient * _data[3];
