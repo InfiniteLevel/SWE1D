@@ -22,6 +22,7 @@ TEST_CASE("Correct calculations of F-Wave updates", "[fwave]") {
     double eigenvalue_2 = -1 * eigenvalue_1;
     double a_1 = (-0.5 * 9.81 * (15*15 - 10*10)) / (2 * eigenvalue_2);
     double a_2 = a_1 * (-1);
+    // Use error terms to check for interval, not for equality
     REQUIRE(updates[0] == a_2);
     REQUIRE(updates[1] == a_1);
     REQUIRE(updates[2] == a_2 * eigenvalue_1);
