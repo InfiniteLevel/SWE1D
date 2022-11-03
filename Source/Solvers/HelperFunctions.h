@@ -58,6 +58,8 @@ namespace Eigenvalues {
   template<class RT>
   Vec2<RT> roeEigenvalues(const RT h_roe, const RT u_roe) {
     constexpr RT g{9.81};
+
+    assert((g * h_roe) >= 0);
     RT root = sqrt(g * h_roe);
     return Vec2<RT>{u_roe - root, u_roe + root};
   }
