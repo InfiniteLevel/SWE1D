@@ -4,6 +4,9 @@
 #include "HelperFunctions.h"
 #include "Matrix2x2.hpp"
 #include "Vec2.hpp"
+#include <assert.h>
+
+
 
 namespace Solvers{
 template <class RT>
@@ -61,11 +64,16 @@ class FWaveSolver {
 
           RT h_Roe{0.5 * (q_l.first + q_r.first)};
           // auto& [h_l,hu_l] = q_l; //TODO
+
+          assert(q_l.first != 0);
+          assert(q_r.first != 0);
           RT u_l = q_l.second / q_l.first;
           RT u_r = q_r.second / q_r.first;
 
           RT       sqrt_h_r        = sqrt(q_l.first);
           RT       sqrt_h_l        = sqrt(q_r.first);
+
+          assert((sqrt_h_l + sqrt_h_r) != 0);
           RT       u_Roe           = (u_l * sqrt_h_l + (u_r * sqrt_h_r)) / (sqrt_h_l + sqrt_h_r);
           Vec2<RT> roe_eigenvalues = Eigenvalues::roeEigenvalues(h_Roe, u_Roe);
           // return Lambdas by reference (return parameter)
