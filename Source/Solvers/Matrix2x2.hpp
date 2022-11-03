@@ -1,6 +1,6 @@
 #pragma once
 #include "Vec2.hpp"
-#include <assert.h>
+#include <cassert>
 #include <memory>
 
 template <class RT>

@@ -4,7 +4,7 @@
 #include "HelperFunctions.h"
 #include "Matrix2x2.hpp"
 #include "Vec2.hpp"
-#include <assert.h>
+#include <cassert>
 
 
 
