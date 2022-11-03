@@ -1,5 +1,6 @@
 #pragma once
 #include "Vec2.hpp"
+#include <assert.h>
 #include <memory>
 
 template <class RT>
@@ -27,7 +28,7 @@ class Matrix2x2 {
          *
          */
         void inverse(){
-          RT coefficient = data_[0] * data_[3] - data_[1] * data_[2]
+          RT coefficient = data_[0] * data_[3] - data_[1] * data_[2];
           assert(coefficient != 0);
           coefficient = 1 / coefficient;
           std::unique_ptr<RT[]> inverse_matrix(new RT[4]);
