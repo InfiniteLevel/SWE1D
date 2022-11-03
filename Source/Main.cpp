@@ -39,6 +39,8 @@
 
 #include "Blocks/WavePropagationBlock.hpp"
 #include "Scenarios/DamBreakScenario.hpp"
+#include "Scenarios/ShockShockScenario.hpp"
+#include "Scenarios/RareRareScenario.hpp"
 #include "Tools/Args.hpp"
 #include "Tools/Logger.hpp"
 #include "Tools/RealType.hpp"
@@ -53,7 +55,7 @@ int main(int argc, char** argv) {
   Tools::Args args(argc, argv);
 
   // Scenario
-  Scenarios::DamBreakScenario scenario(args.getSize());
+  Scenarios::ShockShockScenario scenario(args.getSize());
 
   // Allocate memory
   // Water height
