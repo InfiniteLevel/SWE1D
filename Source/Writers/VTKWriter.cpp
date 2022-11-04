@@ -103,14 +103,14 @@ void Writers::VTKWriter::write(const RealType time, const RealType* h, const Rea
   vtkFile << "<CellData>" << std::endl;
 
   // Water surface height
-  vtkFile << "<DataArray Name=\"h\" type=\"Float32\" format=\"ascii\">" << std::endl;
+  vtkFile << "<DataArray Name=\"h\" type=\"Float64\" format=\"ascii\">" << std::endl;
   for (unsigned int i = 1; i < size + 1; i++) {
     vtkFile << h[i] << std::endl;
   }
   vtkFile << "</DataArray>" << std::endl;
 
   // Momentum
-  vtkFile << "<DataArray Name=\"hu\" type=\"Float32\" format=\"ascii\">" << std::endl;
+  vtkFile << "<DataArray Name=\"hu\" type=\"Float64\" format=\"ascii\">" << std::endl;
   for (unsigned int i = 1; i < size + 1; i++) {
     vtkFile << hu[i] << std::endl;
   }
