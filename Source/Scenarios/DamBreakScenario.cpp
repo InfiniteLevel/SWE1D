@@ -36,11 +36,11 @@
 
 #include "DamBreakScenario.hpp"
 
-constexpr RealType h_l = 14;
-constexpr RealType h_r = 3.5;
+constexpr RealType h_l = 15;
+constexpr RealType h_r = 10;
 
 constexpr RealType hu_l = 0;
-constexpr RealType hu_r = 0.7;
+constexpr RealType hu_r = 0;
 
 Scenarios::DamBreakScenario::DamBreakScenario(unsigned int size):
   size_(size) {}
