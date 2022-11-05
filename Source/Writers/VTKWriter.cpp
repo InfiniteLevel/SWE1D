@@ -109,6 +109,12 @@ void Writers::VTKWriter::write(const RealType time, const RealType* h, const Rea
   }
   vtkFile << "</DataArray>" << std::endl;
 
+  vtkFile << "<DataArray Name=\"u\" type=\"Float64\" format=\"ascii\">" << std::endl;
+  for (unsigned int i = 1; i < size + 1; i++) {
+    vtkFile << (hu[i] / h[i]) << std::endl;
+  }
+  vtkFile << "</DataArray>" << std::endl;
+
   // Momentum
   vtkFile << "<DataArray Name=\"hu\" type=\"Float64\" format=\"ascii\">" << std::endl;
   for (unsigned int i = 1; i < size + 1; i++) {
