@@ -1,5 +1,6 @@
 #pragma once
 #include "Matrix2x2.hpp"
+#include <cmath>
 #include <cassert>
 
 namespace Flux{
