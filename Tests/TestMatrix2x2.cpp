@@ -46,3 +46,42 @@ TEST_CASE("Correct values for inverting matrix", "[matrix, inverse]") {
   REQUIRE_THAT(m_2.get(1,0), Catch::Matchers::WithinAbs(expected_b, tolerance));
   REQUIRE_THAT(m_2.get(1,1), Catch::Matchers::WithinAbs(expected_a, tolerance));
 }
+
+TEST_CASE("Vector multiplication with (1,1) vector", "[matrix, vector]") {
+  RealType tolerance = 0.0000001;
+  RealType a = GENERATE(1, 2, 3);
+  RealType b = GENERATE(0.33, 0.66, 0.99);
+  RealType c = GENERATE(0.5, 1.5, 2.5);
+  RealType d = GENERATE(0.2, 0.4, 0.6, 0.8);
+
+  Matrix2x2<RealType> m{a, b, c, d};
+  Vec2<RealType> v{1, 1};
+  Vec2<RealType> sol = m*v;
+
+  RealType expected_first = a + b;
+  RealType expected_second = c + d;
+
+  REQUIRE_THAT(sol.first, Catch::Matchers::WithinAbs(expected_first, tolerance));
+  REQUIRE_THAT(sol.second, Catch::Matchers::WithinAbs(expected_second, tolerance));
+}
+
+TEST_CASE("Vector multiplication with general vector", "[matrix, vector]") {
+  RealType tolerance = 0.0000001;
+  RealType a = GENERATE(1, 2, 3);
+  RealType b = GENERATE(0.33, 0.66, 0.99);
+  RealType c = GENERATE(0.5, 1.5, 2.5);
+  RealType d = GENERATE(0.2, 0.4, 0.6, 0.8);
+
+  RealType v_a = GENERATE(0, 0.5, 3);
+  RealType v_b = GENERATE(0, 2.7, 5.5);
+
+  Matrix2x2<RealType> m{a, b, c, d};
+  Vec2<RealType> v{v_a, v_b};
+  Vec2<RealType> sol = m*v;
+
+  RealType expected_first = a * v_a + b * v_b;
+  RealType expected_second = c * v_a + d * v_b;
+
+  REQUIRE_THAT(sol.first, Catch::Matchers::WithinAbs(expected_first, tolerance));
+  REQUIRE_THAT(sol.second, Catch::Matchers::WithinAbs(expected_second, tolerance));
+}
