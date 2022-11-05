@@ -4,8 +4,9 @@
 #include "Tools/RealType.hpp"
 #include "Solvers/Matrix2x2.hpp"
 
+RealType tolerance = 0.0000001;
+
 TEST_CASE("Inversing two times gives original matrix", "[matrix, inverse]") {
-  RealType tolerance = 0.0000001;
   RealType a = GENERATE(1, 2, 3);
   RealType b = GENERATE(0.33, 0.66, 0.99);
   RealType c = GENERATE(0.5, 1.5, 2.5);
@@ -21,7 +22,6 @@ TEST_CASE("Inversing two times gives original matrix", "[matrix, inverse]") {
 }
 
 TEST_CASE("Correct values for inverting matrix", "[matrix, inverse]") {
-  RealType tolerance = 0.0000001;
   RealType a = 1;
   RealType b = 2;
   RealType c = 3;
@@ -48,7 +48,6 @@ TEST_CASE("Correct values for inverting matrix", "[matrix, inverse]") {
 }
 
 TEST_CASE("Vector multiplication with (1,1) vector", "[matrix, vector]") {
-  RealType tolerance = 0.0000001;
   RealType a = GENERATE(1, 2, 3);
   RealType b = GENERATE(0.33, 0.66, 0.99);
   RealType c = GENERATE(0.5, 1.5, 2.5);
@@ -66,7 +65,6 @@ TEST_CASE("Vector multiplication with (1,1) vector", "[matrix, vector]") {
 }
 
 TEST_CASE("Vector multiplication with general vector", "[matrix, vector]") {
-  RealType tolerance = 0.0000001;
   RealType a = GENERATE(1, 2, 3);
   RealType b = GENERATE(0.33, 0.66, 0.99);
   RealType c = GENERATE(0.5, 1.5, 2.5);
