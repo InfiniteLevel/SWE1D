@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
   Tools::Args args(argc, argv);
 
   // Scenario
-  Scenarios::ShockShockScenario scenario(args.getSize());
+  Scenarios::DamBreakScenario scenario(args.getSize());
 
   // Allocate memory
   // Water height

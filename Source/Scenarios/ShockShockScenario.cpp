@@ -1,21 +1,21 @@
 #include "ShockShockScenario.hpp"
 
 //height
-constexpr int h = 10;
+constexpr RealType h = 10;
 
 //base momentum
-constexpr int hu = 5 * h;
+constexpr RealType hu = 5 * h;
 
 Scenarios::ShockShockScenario::ShockShockScenario(unsigned int size):
   size_(size) {}
 
 RealType Scenarios::ShockShockScenario::getCellSize() const { return RealType(1000) / size_; }
 
-unsigned int Scenarios::ShockShockScenario::getHeight(unsigned int pos) const {
+RealType Scenarios::ShockShockScenario::getHeight(unsigned int pos) const {
   return h;
 }
 
-int Scenarios::ShockShockScenario::getMomentum(unsigned int pos) const {
+RealType Scenarios::ShockShockScenario::getMomentum(unsigned int pos) const {
   if (pos <= size_ / 2) {
     return hu;
   }

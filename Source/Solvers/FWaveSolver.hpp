@@ -54,8 +54,8 @@ class FWaveSolver {
         /**
          * @brief In-depth method that computes the Net-Updates of left and right finite volume column
          * 
-         * @param q_l Quantities of the left Column (height and momentum)
-         * @param q_r Quantities of the right Column (height and momentum)
+         * @param q_l Quantities of the left column (height and momentum)
+         * @param q_r Quantities of the right column (height and momentum)
          * @param lambda_1 Eigenvalue of the left-going wave
          * @param lambda_2 Eigenvalue of the right-going wave
          * @return VecUpdate [A-DQ,A+DQ], two Vectors returned as a pair.
