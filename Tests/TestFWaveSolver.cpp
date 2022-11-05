@@ -14,7 +14,7 @@ TEST_CASE("Correct calculations of F-Wave updates", "[fwave]") {
 
 
   SECTION("same states") {
-    double max_speed = 0;
+    RealType max_speed = 0;
     RealType h = GENERATE(1, 1.23, 6.245);
     RealType hu = GENERATE(0, 1.1, 2.2, 3.3);
     solver.computeNetUpdates(h, h, hu, hu, 0, 0, updates[0], updates[1], updates[2], updates[3], max_speed);
@@ -23,13 +23,39 @@ TEST_CASE("Correct calculations of F-Wave updates", "[fwave]") {
     }
   }
 
+  SECTION("supersonic problem (positive)") {
+    RealType h_l = 20;
+    RealType hu_l = h_l * 50;
+    RealType h_r = 25;
+    RealType hu_r = h_r * 45;
+    RealType maxEdgeSpeed = 0;
+    solver.computeNetUpdates(
+      h_l, h_r, hu_l, hu_r, 0, 0, updates[0], updates[1], updates[2], updates[3], maxEdgeSpeed
+    );
+    REQUIRE_THAT(updates[0], Catch::Matchers::WithinAbs(0, tolerance));
+    REQUIRE_THAT(updates[2], Catch::Matchers::WithinAbs(0, tolerance));
+  }
+
+  SECTION("supersonic problem (negative)"){
+    RealType h_l = 20;
+    RealType hu_l = h_l * (-50);
+    RealType h_r = 25;
+    RealType hu_r = h_r * (-45);
+    RealType maxEdgeSpeed = 0;
+    solver.computeNetUpdates(
+      h_l, h_r, hu_l, hu_r, 0, 0, updates[0], updates[1], updates[2], updates[3], maxEdgeSpeed
+    );
+    REQUIRE_THAT(updates[1], Catch::Matchers::WithinAbs(0, tolerance));
+    REQUIRE_THAT(updates[3], Catch::Matchers::WithinAbs(0, tolerance));
+  }
+
   SECTION("different heights, no momentum") {
-    double max_speed = 0;
+    RealType max_speed = 0;
     solver.computeNetUpdates(15, 10, 0, 0, 0, 0, updates[0], updates[1], updates[2], updates[3], max_speed);
-    double eigenvalue_1 = -1 * sqrt(9.81*12.5);
-    double eigenvalue_2 = -1 * eigenvalue_1;
-    double a_1 = (-0.5 * 9.81 * (15*15 - 10*10)) / (2 * eigenvalue_2);
-    double a_2 = a_1 * (-1);
+    RealType eigenvalue_1 = -1 * sqrt(9.81*12.5);
+    RealType eigenvalue_2 = -1 * eigenvalue_1;
+    RealType a_1 = (-0.5 * 9.81 * (15*15 - 10*10)) / (2 * eigenvalue_2);
+    RealType a_2 = a_1 * (-1);
     // Use error terms to check for interval, not for equality
     REQUIRE(updates[0] == a_2);
     REQUIRE(updates[1] == a_1);
