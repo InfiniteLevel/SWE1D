@@ -3,6 +3,9 @@
 #include <cassert>
 #include <memory>
 
+/**
+ * Matrix2x2 is a concrete implementation for a general 2x2 matrix.
+ */
 template <class RT>
 class Matrix2x2 {
     public:
@@ -24,7 +27,7 @@ class Matrix2x2 {
         }
 
         /**
-         * @brief invert the matrix-object.
+         * @brief Invert the matrix-object.
          *
          */
         void inverse(){
@@ -42,36 +45,25 @@ class Matrix2x2 {
 
 
         /**
-         * @brief Retrieve matrix content at concrete indices
+         * @brief Retrieve matrix content at specific indices. Indices start 0.
          * 
-         * @param i1 Row index
-         * @param i2 Column index
-         * @return RT Content of cell [i1,i2]
+         * @param row Row index
+         * @param column Column index
+         * @return RT Content of cell [row,column]
          */
-        RT get(size_t i1, size_t i2) {
-          //Todo: maybe make prettier
-          /*
-          //Bounds check:
-          //Theoretically undefined behavior for negative inputs (C++ standard), therefore fix signature
-          if(((i1>>1) != 0) || ((i2>>1) != 0)){
-            throw std::exception();
-          }
-          //Strided data_-Access:
-          return data_[i1*2+i2];
-          */
-
-          if (i1 == 0) {
-            if (i2 == 0) {
+        RT get(size_t row, size_t column) {
+          if (row == 0) {
+            if (column == 0) {
               return data_[0];
-            } else if (i2 == 1) {
+            } else if (column == 1) {
               return data_[1];
             }
           }
 
-          else if (i1 == 1) {
-            if (i2 == 0) {
+          else if (row == 1) {
+            if (column == 0) {
               return data_[2];
-            } else if (i2 == 1) {
+            } else if (column == 1) {
               return data_[3];
             }
           }
@@ -80,15 +72,19 @@ class Matrix2x2 {
         }
 
         /**
-         * @brief Wrapper method for retrieving matrix content; Accepts the indices as int-pair 
-         * @param i The int-std::pair
+         * @brief Wrapper method for retrieving matrix content; Accepts the indices as a pair
+         * @param i A pair of row- and column-index
          * @return RT Content of cell [pair.first,pair.second]
          */
         RT get(std::pair<size_t, size_t> (i)) {
           return get(i.first, i.second);
         }
 
-
+        /**
+         * Multiplies the matrix with a Vec2 of the same type
+         * @param v vector of size 2 with the same type as the matrix
+         * @return resulting vector of the multiplication
+         */
         Vec2<RT> operator*(const Vec2<RT> v) const{
             return Vec2<RT>{data_[0]*v.first + data_[1]*v.second, data_[2]*v.first+ data_[3]*v.second};
         }
