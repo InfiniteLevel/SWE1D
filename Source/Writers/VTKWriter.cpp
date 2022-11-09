@@ -60,7 +60,7 @@ Writers::VTKWriter::~VTKWriter() {
   delete vtpFile_;
 }
 
-void Writers::VTKWriter::write(const RealType time, const RealType* h, const RealType* hu, unsigned int size) {
+void Writers::VTKWriter::write(const RealType time, const RealType* h, const RealType* hu, const RealType* b, unsigned int size) {
   // Generate VTK file name
   std::string fileName = generateFileName();
 
@@ -119,6 +119,20 @@ void Writers::VTKWriter::write(const RealType time, const RealType* h, const Rea
   vtkFile << "<DataArray Name=\"hu\" type=\"Float64\" format=\"ascii\">" << std::endl;
   for (unsigned int i = 1; i < size + 1; i++) {
     vtkFile << hu[i] << std::endl;
+  }
+  vtkFile << "</DataArray>" << std::endl;
+
+  // Bathymetry
+  vtkFile << "<DataArray Name=\"b\" type=\"Float64\" format=\"ascii\">" << std::endl;
+  for (unsigned int i = 1; i < size + 1; i++) {
+    vtkFile << b[i] << std::endl;
+  }
+  vtkFile << "</DataArray>" << std::endl;
+
+  // Height + Bathymetry
+  vtkFile << "<DataArray Name=\"h + b\" type=\"Float64\" format=\"ascii\">" << std::endl;
+  for (unsigned int i = 1; i < size + 1; i++) {
+    vtkFile << h[i] + b[i] << std::endl;
   }
   vtkFile << "</DataArray>" << std::endl;
 
