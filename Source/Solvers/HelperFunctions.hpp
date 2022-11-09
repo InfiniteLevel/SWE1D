@@ -51,7 +51,7 @@ namespace Flux{
   template<class RT>
   Vec2<RT> bathymetryTerm(RT b_l, RT b_r, RT h_l, RT h_r){
     constexpr RT g{9.81};
-    return Vec2{0, -g * (b_r - b_l) * ((h_l + h_r) / 2)};
+    return Vec2<RT>{0, -g * (b_r - b_l) * ((h_l + h_r) / 2)};
   }
 
 }

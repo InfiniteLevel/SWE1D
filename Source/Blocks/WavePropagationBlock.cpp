@@ -36,9 +36,10 @@
 
 #include "WavePropagationBlock.hpp"
 
-Blocks::WavePropagationBlock::WavePropagationBlock(RealType* h, RealType* hu, unsigned int size, RealType cellSize):
+Blocks::WavePropagationBlock::WavePropagationBlock(RealType* h, RealType* hu, RealType* b, unsigned int size, RealType cellSize):
   h_(h),
   hu_(hu),
+  b_(b),
   size_(size),
   cellSize_(cellSize) {
 
@@ -70,8 +71,8 @@ RealType Blocks::WavePropagationBlock::computeNumericalFluxes() {
       h_[i],
       hu_[i - 1],
       hu_[i],
-      RealType(0.0),
-      RealType(0.0), // Bathymetry
+      b_[i - 1],
+      b_[i],
       hNetUpdatesLeft_[i - 1],
       hNetUpdatesRight_[i - 1],
       huNetUpdatesLeft_[i - 1],
@@ -105,4 +106,7 @@ void Blocks::WavePropagationBlock::setOutflowBoundaryConditions() {
 
   hu_[0]         = hu_[1];
   hu_[size_ + 1] = hu_[size_];
+
+  b_[0]          = b_[1];
+  b_[size_ + 1]  = b_[size_];
 }

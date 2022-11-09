@@ -62,6 +62,27 @@ class FWaveSolver {
          */
         VecUpdate fwave_solve(Vec2<RT> q_l, Vec2<RT> q_r, RT& lambda_1, RT& lambda_2, RT b_l, RT b_r) {
 
+          // both cells are dry
+          if (q_l.first == 0 && q_r.first == 0) {
+            lambda_1 = 0;
+            lambda_2 = 0;
+            return VecUpdate{Vec2<RT>{0, 0}, Vec2<RT>{0, 0}};
+          }
+          // left cell dry, right cell wet
+          if (q_l.first == 0) {
+            q_l.first = q_r.first;
+            q_l.second = - q_r.second;
+            b_l = b_r;
+          }
+
+          // left cell wet, right cell dry
+          if (q_r.first == 0) {
+            q_r.first = q_l.first;
+            q_r.second = - q_l.second;
+            b_r = b_l;
+          }
+
+
           RT h_Roe{0.5 * (q_l.first + q_r.first)};
           // auto& [h_l,hu_l] = q_l; //TODO
 
@@ -85,7 +106,7 @@ class FWaveSolver {
 
           Vec2<RT> deltaFlux = Flux::deltaFlux(q_l.first, u_l, q_r.first, u_r);
           
-          Vec2<RT> bathymetryTerm = bathymetryTerm(b_l,b_r,q_l.first, q_r.first);
+          Vec2<RT> bathymetryTerm = Flux::bathymetryTerm(b_l,b_r,q_l.first, q_r.first);
 
           Vec2<RT> alphas = Flux::alphaVector(r_Roe_1, r_Roe_2, deltaFlux-bathymetryTerm);
 

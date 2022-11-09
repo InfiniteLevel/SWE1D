@@ -62,6 +62,11 @@ namespace Scenarios {
      * @return Initial water momentum at pos
      */
     RealType getMomentum(unsigned int pos) const;
+
+    /**
+     * return Initial bathymetry at pos
+     */
+     RealType getBathymetry(unsigned int pos) const;
   };
 
 } // namespace Scenarios

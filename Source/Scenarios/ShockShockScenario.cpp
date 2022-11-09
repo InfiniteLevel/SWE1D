@@ -22,3 +22,7 @@ RealType Scenarios::ShockShockScenario::getMomentum(unsigned int pos) const {
 
   return - hu;
 }
+
+RealType Scenarios::ShockShockScenario::getBathymetry(unsigned int pos) const {
+  return RealType{0};
+}

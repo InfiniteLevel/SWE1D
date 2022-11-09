@@ -22,3 +22,7 @@ RealType Scenarios::RareRareScenario::getMomentum(unsigned int pos) const {
 
   return hu;
 }
+
+RealType Scenarios::RareRareScenario::getBathymetry(unsigned int pos) const {
+  return RealType{0};
+}

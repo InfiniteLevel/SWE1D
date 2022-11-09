@@ -63,3 +63,7 @@ RealType Scenarios::DamBreakScenario::getMomentum(unsigned int pos) const {
 
   return hu_r;
 }
+
+RealType Scenarios::DamBreakScenario::getBathymetry(unsigned int pos) const {
+  return RealType{0};
+}

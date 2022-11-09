@@ -62,11 +62,15 @@ int main(int argc, char** argv) {
   RealType* h = new RealType[args.getSize() + 2];
   // Momentum
   RealType* hu = new RealType[args.getSize() + 2];
+  // Bathymetry
+  RealType* b = new RealType[args.getSize() +2];
 
   // Initialize water height and momentum
   for (unsigned int i = 0; i < args.getSize() + 2; i++) {
     h[i] = scenario.getHeight(i);
     hu[i] = scenario.getMomentum(i);
+    b[i] = scenario.getBathymetry(i);
+
   }
 
   // Create a writer that is responsible printing out values
@@ -74,7 +78,7 @@ int main(int argc, char** argv) {
   Writers::VTKWriter     vtkWriter("SWE1D", scenario.getCellSize());
 
   // Helper class computing the wave propagation
-  Blocks::WavePropagationBlock wavePropagation(h, hu, args.getSize(), scenario.getCellSize());
+  Blocks::WavePropagationBlock wavePropagation(h, hu, b, args.getSize(), scenario.getCellSize());
 
   // Write initial data
   Tools::Logger::logger.info("Initial data");
