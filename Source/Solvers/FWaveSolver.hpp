@@ -1,7 +1,7 @@
 #pragma once
 #include <cmath>
 #include <vector>
-#include "HelperFunctions.h"
+#include "HelperFunctions.hpp"
 #include "Matrix2x2.hpp"
 #include "Vec2.hpp"
 #include <cassert>
@@ -34,7 +34,7 @@ class FWaveSolver {
                                    RT& hNetUpdatesRight, RT& huNetUpdatesLeft, RT& huNetUpdatesRight,RT& maxEdgeSpeed) {
           RT        lambda_1;
           RT        lambda_2;
-          VecUpdate solution = fwave_solve(Vec2<RT>{h_l,hu_l}, Vec2<RT>{h_r,hu_r}, lambda_1, lambda_2);
+          VecUpdate solution = fwave_solve(Vec2<RT>{h_l,hu_l}, Vec2<RT>{h_r,hu_r}, lambda_1, lambda_2, b_1, b_2);
           hNetUpdatesLeft = solution.first.first;
           huNetUpdatesLeft = solution.first.second;
           hNetUpdatesRight = solution.second.first;
@@ -60,7 +60,7 @@ class FWaveSolver {
          * @param lambda_2 Eigenvalue of the right-going wave
          * @return VecUpdate [A-DQ,A+DQ], two Vectors returned as a pair.
          */
-        VecUpdate fwave_solve(Vec2<RT> q_l, Vec2<RT> q_r, RT& lambda_1, RT& lambda_2) {
+        VecUpdate fwave_solve(Vec2<RT> q_l, Vec2<RT> q_r, RT& lambda_1, RT& lambda_2, RT b_l, RT b_r) {
 
           RT h_Roe{0.5 * (q_l.first + q_r.first)};
           // auto& [h_l,hu_l] = q_l; //TODO
@@ -83,8 +83,11 @@ class FWaveSolver {
           Vec2<RT> r_Roe_1{1, roe_eigenvalues.first};
           Vec2<RT> r_Roe_2{1, roe_eigenvalues.second};
 
-          Vec2<RT> alphas = Flux::alphaVector(r_Roe_1, r_Roe_2,
-                                              Flux::deltaFlux(q_l.first, u_l, q_r.first, u_r));
+          Vec2<RT> deltaFlux = Flux::deltaFlux(q_l.first, u_l, q_r.first, u_r);
+          
+          Vec2<RT> bathymetryTerm = bathymetryTerm(b_l,b_r,q_l.first, q_r.first);
+
+          Vec2<RT> alphas = Flux::alphaVector(r_Roe_1, r_Roe_2, deltaFlux-bathymetryTerm);
 
           // multiply r_Roe_1 by alpha_1, the first entry in the alphas vector
           Vec2<RT> z_1{r_Roe_1.first * alphas.first, r_Roe_1.second * alphas.first};
