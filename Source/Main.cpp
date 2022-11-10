@@ -42,6 +42,7 @@
 #include "Scenarios/ShockShockScenario.hpp"
 #include "Scenarios/RareRareScenario.hpp"
 #include "Scenarios/SuperCriticalFlowScenario.hpp"
+#include "Scenarios/SubCriticalFlowScenario.hpp"
 #include "Tools/Args.hpp"
 #include "Tools/Logger.hpp"
 #include "Tools/RealType.hpp"
@@ -56,7 +57,7 @@ int main(int argc, char** argv) {
   Tools::Args args(argc, argv);
 
   // Scenario
-  Scenarios::SuperCriticalFlowScenario scenario(args.getSize());
+  Scenarios::SubCriticalFlowScenario scenario(args.getSize());
 
   // Allocate memory
   // Water height
