@@ -58,7 +58,7 @@ Blocks::WavePropagationBlock::WavePropagationBlock(RealType* h, RealType* hu, un
   hu_(hu),
   size_(size),
   cellSize_(cellSize) {
-  b_ = new RealType [size]{0.0};
+  b_ = new RealType [size+2]{0.0};
 
   // Allocate net updates
   hNetUpdatesLeft_   = new RealType[size + 1];
