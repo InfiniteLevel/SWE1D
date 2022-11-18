@@ -94,6 +94,7 @@ namespace Blocks {
      * @param cellSize Size of one cell
      */
     WavePropagationBlock(RealType* h, RealType* hu, RealType* b, unsigned int size, RealType cellSize);
+    WavePropagationBlock(RealType* h, RealType* hu, unsigned int size, RealType cellSize);
     ~WavePropagationBlock();
 
     /**

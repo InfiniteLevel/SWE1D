@@ -2,7 +2,7 @@
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "Tools/RealType.hpp"
-#include "Solvers/HelperFunctions.h"
+#include "Solvers/HelperFunctions.hpp"
 
 RealType tolerance = 0.0000001;
 

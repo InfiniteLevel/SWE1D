@@ -50,6 +50,24 @@ Blocks::WavePropagationBlock::WavePropagationBlock(RealType* h, RealType* hu, Re
   huNetUpdatesRight_ = new RealType[size + 1];
 }
 
+/**
+ * If no bathymetry is specified, the WavePropagationBlock uses 0 as a standard value for it.
+ */
+Blocks::WavePropagationBlock::WavePropagationBlock(RealType* h, RealType* hu, unsigned int size, RealType cellSize):
+  h_(h),
+  hu_(hu),
+  size_(size),
+  cellSize_(cellSize) {
+  b_ = new RealType [size]{0.0};
+
+  // Allocate net updates
+  hNetUpdatesLeft_   = new RealType[size + 1];
+  hNetUpdatesRight_  = new RealType[size + 1];
+  huNetUpdatesLeft_  = new RealType[size + 1];
+  huNetUpdatesRight_ = new RealType[size + 1];
+}
+
+
 Blocks::WavePropagationBlock::~WavePropagationBlock() {
   // Free allocated memory
   delete[] hNetUpdatesLeft_;
