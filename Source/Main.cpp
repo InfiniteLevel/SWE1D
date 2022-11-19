@@ -43,6 +43,7 @@
 #include "Scenarios/RareRareScenario.hpp"
 #include "Scenarios/SuperCriticalFlowScenario.hpp"
 #include "Scenarios/SubCriticalFlowScenario.hpp"
+#include "Scenarios/RightWaveScenario.hpp"
 #include "Tools/Args.hpp"
 #include "Tools/Logger.hpp"
 #include "Tools/RealType.hpp"
@@ -57,7 +58,7 @@ int main(int argc, char** argv) {
   Tools::Args args(argc, argv);
 
   // Scenario
-  Scenarios::SubCriticalFlowScenario scenario(args.getSize());
+  Scenarios::RightWaveScenario scenario(args.getSize());
 
   // Allocate memory
   // Water height
@@ -95,7 +96,7 @@ int main(int argc, char** argv) {
     // Do one time step
 
     // Update boundaries
-    wavePropagation.setOutflowBoundaryConditions();
+    wavePropagation.setRightReflectiveBoundaryConditions();
 
     // Compute numerical flux on each edge
     RealType maxTimeStep = wavePropagation.computeNumericalFluxes();

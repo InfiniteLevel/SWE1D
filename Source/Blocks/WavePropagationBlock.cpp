@@ -128,3 +128,14 @@ void Blocks::WavePropagationBlock::setOutflowBoundaryConditions() {
   b_[0]          = b_[1];
   b_[size_ + 1]  = b_[size_];
 }
+
+void Blocks::WavePropagationBlock::setRightReflectiveBoundaryConditions() {
+  h_[0]         = h_[1];
+  h_[size_ + 1] = 0;
+
+  hu_[0]         = hu_[1];
+  hu_[size_ + 1] = hu_[size_];
+
+  b_[0]          = b_[1];
+  b_[size_ + 1]  = b_[size_];
+}

@@ -116,6 +116,11 @@ namespace Blocks {
      * boundaries
      */
     void setOutflowBoundaryConditions();
+
+    /**
+     * Creates Boundary Conditions where the right boundary is reflective and the left is outflowing
+     */
+    void setRightReflectiveBoundaryConditions();
   };
 
 } // namespace Blocks
