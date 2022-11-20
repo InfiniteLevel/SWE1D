@@ -52,9 +52,8 @@ RealType Scenarios::SuperCriticalFlowScenario::getMomentum(unsigned int pos) con
 }
 
 RealType Scenarios::SuperCriticalFlowScenario::getBathymetry(unsigned int pos) const {
-  RealType normalized_pos = (pos * 25.0) / size_;
-  if (normalized_pos > 8 && normalized_pos < 12) {
-    return -0.13 - 0.05 * ((normalized_pos - 10) * (normalized_pos - 10));
+  if (pos > 8 && pos < 12) {
+    return -0.13 - 0.05 * ((pos - 10) * (pos - 10));
   }
   return -0.33;
 }

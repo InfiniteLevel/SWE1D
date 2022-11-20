@@ -45,6 +45,11 @@ namespace Scenarios {
     const unsigned int size_;
 
   public:
+    /**
+     * Simulates a wave that goes to the right side. Only crashes against a wall if setRightReflectiveBoundaryConditions()
+     * is used inside the main.
+     * @param size
+     */
     RightWaveScenario(unsigned int size);
     ~RightWaveScenario() = default;
 
