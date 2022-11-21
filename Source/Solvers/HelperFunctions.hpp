@@ -47,7 +47,16 @@ namespace Flux{
     m.inverse();
     return m * delta_flux;
   }
-
+  /**
+   * @brief Calculate the bathymetry term specified in equation 3 in assignment 2 to be subtracted from deltaFlux as specified in equation 2 in assignment 2
+   * 
+   * @tparam RT the RealType used (e.g. double)
+   * @param b_l bathymetry of the left column
+   * @param b_r bathymetry of the right column
+   * @param h_l height of the left column
+   * @param h_r height of the right column
+   * @return Vec2<RT> the bathymetry term as a vector
+   */
   template<class RT>
   Vec2<RT> bathymetryTerm(RT b_l, RT b_r, RT h_l, RT h_r){
     constexpr RT g{9.81};
