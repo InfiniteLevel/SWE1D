@@ -18,3 +18,13 @@ template <class RT>
 Vec2<RT> operator-(const Vec2<RT> l, const Vec2<RT> r) {
   return Vec2<RT>{l.first - r.first, l.second - r.second};
 }
+
+template <class RT>
+Vec2<RT> operator+(const Vec2<RT> l, const Vec2<RT> r) {
+  return Vec2<RT>{l.first + r.first, l.second + r.second};
+}
+
+template <class RT>
+Vec2<RT> operator*(const Vec2<RT> vec, const RT scalar) {
+  return Vec2<RT>{scalar * vec.first, scalar * vec.second};
+}

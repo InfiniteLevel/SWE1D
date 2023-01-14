@@ -82,3 +82,53 @@ namespace Eigenvalues {
     return Vec2<RT>{u_roe - root, u_roe + root};
   }
 }
+
+namespace exactRiemannSolve{
+
+template <class RT>
+RT f(RT eta, RT eta_LR, RT h_0){
+  constexpr RT g{9.81};
+  if(eta <= eta_LR){
+    return 2*(sqrt(g*(eta + h_0)) - sqrt(g*(eta_LR + h_0)));
+  }else{
+    return (eta - eta_LR) * sqrt((g/2)*(((eta + h_0) + (eta_LR + h_0))/((eta + h_0) * (eta_LR + h_0))));
+  }
+}
+
+template <class RT>
+RT f_derivative(RT eta, RT eta_LR, RT h_0) {
+  constexpr RT g{9.81};
+  if (eta <= eta_LR){
+    return g / sqrt(g * (eta + h_0));
+  } else {
+    return (g * (2 * eta * eta + eta * (eta_LR + 5 * h_0) + eta_LR * eta_LR + 3 * eta_LR * h_0 + 4 * h_0 * h_0)) /
+      (2 * sqrt(2) * (eta + h_0)*(eta + h_0) * (eta_LR + h_0) * sqrt((g * (eta + eta_LR + 2 * h_0)) / ((eta + h_0)*(eta_LR + h_0))));
+  }
+}
+
+template <class RT>
+RT complete_function(RT eta, RT eta_L, RT eta_R, RT v_L, RT v_R, RT h_0){
+  return f(eta, eta_L, h_0) + f(eta, eta_R, h_0) + v_R - v_L;
+}
+
+template <class RT>
+RT complete_function_derivative(RT eta, RT eta_L, RT eta_R, RT h_0){
+  return f_derivative(eta, eta_L, h_0) + f_derivative(eta, eta_R, h_0);
+}
+
+template <class RT>
+RT newton_solve(RT eta_L, RT eta_R, RT v_L, RT v_R,RT h_0, RT accuracy){
+    RT eta = (eta_L + eta_R)/2;
+    
+    for (size_t maxIt = 0; maxIt < 500; ++maxIt) {
+      RT result = completeFunction(eta,eta_L,eta_R,v_L,v_R,h_0);
+      if (std::abs(result) <= accuracy) {
+        return eta;
+      }
+      RT eta =  eta - (result / complete_function_derivative(eta,eta_L,eta_R,h_0));
+    }
+
+    return eta;
+}
+  
+}
