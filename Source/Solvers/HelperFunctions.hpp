@@ -125,7 +125,7 @@ RT newton_solve(RT eta_L, RT eta_R, RT v_L, RT v_R,RT h_0, RT accuracy){
       if (std::abs(result) <= accuracy) {
         return eta;
       }
-      RT eta =  eta - (result / complete_function_derivative(eta,eta_L,eta_R,h_0));
+      eta =  eta - (result / complete_function_derivative(eta,eta_L,eta_R,h_0));
     }
 
     return eta;

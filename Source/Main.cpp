@@ -37,7 +37,7 @@
 #include <cstring>
 #include <fenv.h>
 
-#include "Blocks/WavePropagationBlock.hpp"
+#include "Blocks/SurfaceGradientBlock.hpp"
 #include "Scenarios/DamBreakScenario.hpp"
 #include "Scenarios/ShockShockScenario.hpp"
 #include "Scenarios/RareRareScenario.hpp"
@@ -58,7 +58,7 @@ int main(int argc, char** argv) {
   Tools::Args args(argc, argv);
 
   // Scenario
-  Scenarios::RightWaveScenario scenario(args.getSize());
+  Scenarios::DamBreakScenario scenario(args.getSize());
 
   // Allocate memory
   // Water height
@@ -81,7 +81,7 @@ int main(int argc, char** argv) {
   Writers::VTKWriter     vtkWriter("SWE1D", scenario.getCellSize());
 
   // Helper class computing the wave propagation
-  Blocks::WavePropagationBlock wavePropagation(h, hu, b, args.getSize(), scenario.getCellSize());
+  Blocks::SurfaceGradientBlock wavePropagation(h, hu, b, args.getSize(), scenario.getCellSize());
 
   // Write initial data
   Tools::Logger::logger.info("Initial data");
@@ -96,11 +96,11 @@ int main(int argc, char** argv) {
     // Do one time step
 
     // Update boundaries
-    wavePropagation.setRightReflectiveBoundaryConditions();
+    wavePropagation.setOutflowBoundaryConditions();
 
     // Compute numerical flux on each edge
     RealType maxTimeStep = wavePropagation.computeNumericalFluxes();
-
+    std::cout << "computedFluxes \n";
     // Update unknowns from net updates
     wavePropagation.updateUnknowns(maxTimeStep);
 
