@@ -36,7 +36,7 @@
 
 #pragma once
 
-#include "Solvers/FWaveSolver.hpp"
+#include "Solvers/ExactSolver.hpp"
 
 #include "Tools/RealType.hpp"
 #include <functional>
@@ -89,7 +89,7 @@ namespace Blocks {
     RealType cellSize_;
 
     /** The solver used in computeNumericalFluxes */
-    Solvers::FWaveSolver<RealType> solver_;
+    Solvers::ExactSolver<RealType> solver_;
 
   public:
     /**

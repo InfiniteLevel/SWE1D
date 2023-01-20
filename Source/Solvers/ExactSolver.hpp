@@ -5,6 +5,7 @@
 #include "Matrix2x2.hpp"
 #include "Vec2.hpp"
 #include <cassert>
+#include <iostream>
 
 namespace Solvers{
 template <class RT>
@@ -33,16 +34,16 @@ class ExactSolver{
             RT v = RT(0.5) * (v_L + v_R) + RT(0.5) * 
                     (exactRiemannSolve::f(eta, eta_R, h_0) - exactRiemannSolve::f(eta, eta_L, h_0));
             
-            //TODO: maybe not -x_t
-            return VecUpdate{computeUL(eta, eta_L, v_L, v, h_0, -x_t),computeUR(eta, eta_R, v_R, v, h_0, x_t)};
+            //Switched the hand side computation out with a mirrored left hand side computation. Afterwards changed signedness of result. (-1*(computeUL))
+            return VecUpdate{computeUL(eta, eta_L, v_L, v, h_0, -x_t),RT{-1}*computeUL(eta, eta_R, v_R, v, h_0, -x_t)};
         }
 
     private:
     Vec2<RT> computeUL(RT eta, RT eta_L, RT v_L, RT v, RT h_0, RT x_t){
         // TODO replace with actual value of x/t for equ. 27 and following!
         constexpr RT g{9.81};
-        Vec2<RT> shearWave = g * Vec2<RT> {eta + h_0, (eta + h_0)*v};
-        Vec2<RT> u_L = g * Vec2<RT>{eta_L + h_0, (eta_L + h_0) * v_L};
+        Vec2<RT> shearWave = Vec2<RT> {eta + h_0, (eta + h_0)*v} * g;
+        Vec2<RT> u_L = Vec2<RT>{eta_L + h_0, (eta_L + h_0) * v_L} * g;
         if(eta > eta_L){
             //eq 26,27
             RT c_L = v_L - sqrt(g * (eta_L + h_0))* sqrt((((eta + h_0) + (eta_L + h_0)) * (eta + h_0))/(2 * std::pow(eta_L + h_0, 2)));
@@ -64,12 +65,12 @@ class ExactSolver{
             RT c_HL = v_L - sqrt(g * (eta_L + h_0));
             
             //eq 29
-            RT c_TL = v - sqrt(g * (eta - h_0));
+            RT c_TL = v - sqrt(g * (eta + h_0));
 
             // eq 30
             if (c_TL <= x_t && x_t <= v) {
                 return shearWave;
-            } else if (c_HL <= x_t <= c_TL) {
+            } else if (c_HL <= x_t && x_t <= c_TL) {
                 //eq 31
                 Vec2<RT> u_LFan{(1/9) * pow(v_L + 2 * sqrt(g * (eta_L + h_0)) - v, 2),
                     (1/27) * (v_L + 2 * sqrt(g * (eta_L + h_0)) + 2 * v) * pow(v_L + 2 * sqrt(g * (eta_L + h_0)) - v, 2)};
@@ -80,47 +81,5 @@ class ExactSolver{
         }
     }
     
-    Vec2<RT> computeUR(RT eta, RT eta_R, RT v_R, RT v, RT h_0, RT x_t = 0){
-        // TODO replace with actual value of x/t for equ. 27 and following!
-        Vec2<RT> shearWave = g * Vec2<RT> {eta + h_0, (eta + h_0)*v};
-        Vec2<RT> u_R = g * Vec2<RT>{eta_R + h_0, (eta_R + h_0) * v_R};
-        if(eta > eta_R){
-            //eq 26,27
-            //TODO: ! Changed signedness from v_R - ... to + as this is now the right case. Revisit this, possibly change the directions of the >=/> back to <=/<
-            RT c_R = v_R + sqrt(g * (eta_R + h_0))* sqrt((((eta + h_0) + (eta_R + h_0)) * (eta + h_0))/(2 * std::pow(eta_R + h_0, 2)));
-
-            if(c_R >= x_t && x_t >= v){
-                return shearWave;
-            }else{
-                #ifndef NDEBUG
-                if(x_t < v){
-                    std::cerr << "!unsupported case where x/t < v is used in computeUR\n";
-                }
-                #endif
-                return u_R;
-                //also called incase x_t < v
-            }
-        }
-        else{
-            //eq 28
-            RT c_HR = v_R + sqrt(g * (eta_R + h_0));
-            
-            //eq 29
-            RT c_TR = v + sqrt(g * (eta - h_0));
-
-            // eq 30
-            if (c_TR >= x_t && x_t >= v) {
-                return shearWave;
-            } else if (c_HR >= x_t >= c_TR) {
-                //eq 31
-                //TODO: Maybe change signedness of the u_RFan, but more guessing. 
-                Vec2<RT> u_RFan{(1/9) * pow(v_R + 2 * sqrt(g * (eta_R + h_0)) - v, 2),
-                    (1/27) * (v_R + 2 * sqrt(g * (eta_R + h_0)) + 2 * v) * pow(v_R + 2 * sqrt(g * (eta_R + h_0)) - v, 2)};
-                return u_RFan;
-            }else{
-                return u_R;
-            }
-        }
-    }
 };
 }

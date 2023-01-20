@@ -121,7 +121,7 @@ RT newton_solve(RT eta_L, RT eta_R, RT v_L, RT v_R,RT h_0, RT accuracy){
     RT eta = (eta_L + eta_R)/2;
     
     for (size_t maxIt = 0; maxIt < 500; ++maxIt) {
-      RT result = completeFunction(eta,eta_L,eta_R,v_L,v_R,h_0);
+      RT result = complete_function(eta,eta_L,eta_R,v_L,v_R,h_0);
       if (std::abs(result) <= accuracy) {
         return eta;
       }

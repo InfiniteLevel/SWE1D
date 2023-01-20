@@ -51,10 +51,10 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, Re
   zB_ = new RealType[size + 2];
 
   RealType lowestBath = std::numeric_limits<RealType>::max();
-  for(int i = 0; i < size_ + 2; ++i){
+  for(size_t i = 0; i < size_ + 2; ++i){
     lowestBath = std::fmin(lowestBath, b_[i]);
   }
-  for (int i = 0; i < size_ + 2; ++i) {
+  for (size_t i = 0; i < size_ + 2; ++i) {
       zB_[i] = -lowestBath + b_[i];
   }
 }
@@ -112,93 +112,58 @@ RealType Blocks::SurfaceGradientBlock::computeGradient(RealType left, RealType m
 
 RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
   constexpr RealType g{9.81};
-  RealType maxWaveSpeed = RealType(0.0);
+  constexpr RealType timeStep{1};
 
   // Loop over all edges
   for (unsigned int i = 1; i < size_ + 2; i++) {
-    RealType maxEdgeSpeed = RealType(0.0);
 
     //calculate h using sgm
       RealType leftGradient, rightGradient;
-      RealType etai = h_[i] + zB_[i];
+      RealType etai = zB_[i];
 
-      RealType etaim1 = h_[i - 1] + zB_[i - 1];
+      RealType etaim1 = zB_[i - 1];
       if(i == 1){
+        //TODO: check this
         leftGradient = (etai - etaim1) / cellSize_;
       }else{
-        RealType etaim2 = h_[i - 2] + zB_[i - 2];
+        RealType etaim2 = zB_[i - 2];
         leftGradient = computeGradient(etaim2,etaim1, etai, cellSize_);
       }
 
       if(i == size_ + 1){
         rightGradient = (etai - etaim1) / cellSize_;
       }else{
-        RealType etaip1 = h_[i + 1] + zB_[i + 1];
+        RealType etaip1 = zB_[i + 1];
         rightGradient = computeGradient(etaim1, etai, etaip1, cellSize_);
       }
       //check indices from hereon
       RealType etaLeftEdge = etaim1 + RealType(0.5) * cellSize_ * leftGradient;
       RealType etaRightEdge = etai - RealType(0.5) * cellSize_ * rightGradient;
       //DONE?: need to define the height and bathymetry next to the ghost cells, so that the gradient of eta can be calculated within the ghost layers, it might be possible to define the gradient there as constant, such that there is no slope in the ghost cells, since outward from there, no cells exist
-      RealType zBimonehalf = RealType(0.5) * (zB_[i - 1] + zB_[i]);
-      RealType hl = etaLeftEdge - zBimonehalf;
-      RealType hr = etaRightEdge - zBimonehalf;
-
-      //calculate hu using sgm
-      RealType ghui = g * hu_[i];
-      RealType ghuim1 = g * hu_[i - 1];
-      if(i == 1){
-        leftGradient = (ghui - ghuim1) / cellSize_;
-      }else{
-        RealType ghuim2 = g * hu_[i - 2];
-        leftGradient = computeGradient(ghuim2,ghuim1, ghui, cellSize_);
-      }
-      if(i == size_ + 1){
-        rightGradient = (ghui - ghuim1) / cellSize_;
-      }else{
-        RealType ghuip1 = g * hu_[i + 1];
-        rightGradient = computeGradient(ghuim1,ghui, ghuip1, cellSize_);
-      }
-
-
-      RealType ghul = ghuim1 + RealType(0.5) * cellSize_ * leftGradient;
-      RealType ghur = ghui - RealType(0.5) * cellSize_ * rightGradient;
-
-      RealType hul = ghul / g;
-      RealType hur = ghur / g;
+    
+    RealType ul = (h_[i-1] == 0) ? 0 : hu_[i-1]/h_[i-1];
+    RealType ur = (h_[i] == 0) ? 0 : hu_[i] / h_[i];
 
     // Compute net updates
-    solver_.computeNetUpdates(
-      hl,
-      hr,
-      hul,
-      hur,
-      0,
-      0,
-      hNetUpdatesLeft_[i - 1],
-      hNetUpdatesRight_[i - 1],
-      huNetUpdatesLeft_[i - 1],
-      huNetUpdatesRight_[i - 1],
-      maxEdgeSpeed
+    Solvers::ExactSolver<RealType>::VecUpdate update = solver_.exactSolve(
+      etaLeftEdge,
+      etaRightEdge,
+      ul,
+      ur,
+      fabs(h_[i] - h_[i-1]), //TODO: abs??
+      (0.5*cellSize_)/timeStep
     );
-
-    /***
-    // Update maxWaveSpeed
-    if (maxEdgeSpeed > maxWaveSpeed) {
-      maxWaveSpeed = maxEdgeSpeed;
-    } */
-    // Update the maximum wave speed
-      RealType V_L = hu_[i-1] / h_[i-1];
-      RealType V_R = hu_[i] / h_[i];
-      RealType u_s = 0.5 * (V_L + V_R) + sqrt(g*hl) - sqrt(g * hr);
-      RealType sqrt_gh_s = (sqrt(g*hl) + sqrt(g * hr)) / 2 + (V_L - V_R) / 4;
-      maxWaveSpeed = std::max(maxWaveSpeed, u_s + sqrt_gh_s);
+    //TODO: calculate netupdates from result
+      hNetUpdatesLeft_[i - 1] = update.first.first - zB_[i - 1];
+      hNetUpdatesRight_[i - 1] = update.second.first - zB_[i];
+      huNetUpdatesLeft_[i - 1] = update.first.second - zB_[i - 1] * ul;
+      huNetUpdatesRight_[i - 1] = update.second.second - zB_[i] * ur;
+      hNetUpdatesLeft_[i - 1] /= g;
+      hNetUpdatesRight_[i - 1] /= g;
+      huNetUpdatesLeft_[i - 1] /= g;
+      huNetUpdatesRight_[i - 1] /= g;
   }
-
-  // Compute CFL condition
-  RealType maxTimeStep = cellSize_ / maxWaveSpeed * RealType(1);
-
-  return maxTimeStep;
+  return timeStep;
 }
 
 void Blocks::SurfaceGradientBlock::updateUnknowns(RealType dt) {
