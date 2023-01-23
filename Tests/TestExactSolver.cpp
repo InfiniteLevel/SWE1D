@@ -6,5 +6,5 @@
 #include "Solvers/ExactSolver.hpp"
 
 TEST_CASE("Newton Solver calculates approximate value"){
-    REQUIRE_THAT(exactRiemannSolve::newton_solve<RealType>(10, 15, 5, 20, 8, 0.5), Catch::Matchers::WithinAbs(0/*Hier den Lösungswert einsetzen*/, 0.5));
+    REQUIRE_THAT(exactRiemannSolve::newton_solve<RealType>(10, 15, 5, 20, 8, 0.1), Catch::Matchers::WithinAbs(2.9, 0.1));
 }

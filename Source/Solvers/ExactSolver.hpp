@@ -40,7 +40,7 @@ class ExactSolver{
 
     private:
     Vec2<RT> computeUL(RT eta, RT eta_L, RT v_L, RT v, RT h_0, RT x_t){
-        // TODO replace with actual value of x/t for equ. 27 and following!
+        // DONE replace with actual value of x/t for equ. 27 and following!
         constexpr RT g{9.81};
         Vec2<RT> shearWave = Vec2<RT> {eta + h_0, (eta + h_0)*v} * g;
         Vec2<RT> u_L = Vec2<RT>{eta_L + h_0, (eta_L + h_0) * v_L} * g;
