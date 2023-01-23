@@ -118,9 +118,11 @@ RT complete_function_derivative(RT eta, RT eta_L, RT eta_R, RT h_0){
 
 template <class RT>
 RT newton_solve(RT eta_L, RT eta_R, RT v_L, RT v_R,RT h_0, RT accuracy){
+    size_t maxIterations = 500;
+
     RT eta = (eta_L + eta_R)/2;
     
-    for (size_t maxIt = 0; maxIt < 500; ++maxIt) {
+    for (size_t i = 0; i < maxIterations; ++i) {
       RT result = complete_function(eta,eta_L,eta_R,v_L,v_R,h_0);
       if (std::abs(result) <= accuracy) {
         return eta;

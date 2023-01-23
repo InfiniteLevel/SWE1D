@@ -132,7 +132,7 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
       RealType leftGradient, rightGradient;
       RealType etai = zB_[i];
 
-      RealType etaim1 = zB_[i - 1];
+      RealType etaim1 = zB_[i - 1]; // naming convention: etaim1 is eta_(i-1), etaip1 is eta_(i+1) etc.
       if(i == 1){
         //TODO: check this
         leftGradient = (etai - etaim1) / cellSize_;
@@ -180,8 +180,16 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
 void Blocks::SurfaceGradientBlock::updateUnknowns(RealType dt) {
   // Loop over all inner cells
   for (unsigned int i = 1; i < size_ + 1; i++) {
-    h_[i] -= dt / cellSize_ * (hNetUpdatesRight_[i - 1] + hNetUpdatesLeft_[i]);
-    hu_[i] -= dt / cellSize_ * (huNetUpdatesRight_[i - 1] + huNetUpdatesLeft_[i]);
+      if (h_[i] != 0) {
+        h_[i] -= dt / cellSize_ * (hNetUpdatesRight_[i - 1] + hNetUpdatesLeft_[i]);
+        hu_[i] -= dt / cellSize_ * (huNetUpdatesRight_[i - 1] + huNetUpdatesLeft_[i]);
+      }
+
+      if (h_[i] < 0) {
+        h_[i] = hu_[i] = 0.0;
+      } else if (h_[i] < 0.1) {
+        hu_[i] = 0.0;
+      }
   }
 }
 
