@@ -35,6 +35,7 @@
  */
 
 #include "SurfaceGradientBlock.hpp"
+#include <stdexcept>
 
 Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, RealType* b, unsigned int size, RealType cellSize):
   h_(h),
@@ -112,7 +113,17 @@ RealType Blocks::SurfaceGradientBlock::computeGradient(RealType left, RealType m
 
 RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
   constexpr RealType g{9.81};
-  constexpr RealType timeStep{1};
+  constexpr RealType courantNumber{0.4}; // has to be between 0 and 1
+  RealType  timestepDivisor = 0;
+  for (unsigned int i = 1; i < size_ + 2; i++) {
+    if (h_[i] > 0) {
+      timestepDivisor = std::fmax(timestepDivisor, hu_[i]/h_[i] + sqrt(g * h_[i]));
+    }
+  }
+  if (timestepDivisor == 0) {
+    throw std::domain_error("No water heights over 0 defined anywhere. No computations are possible!");
+  }
+  RealType timeStep = courantNumber * cellSize_ / timestepDivisor;
 
   // Loop over all edges
   for (unsigned int i = 1; i < size_ + 2; i++) {
