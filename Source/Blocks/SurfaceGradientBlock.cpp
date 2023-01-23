@@ -164,7 +164,7 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
       fabs(h_[i] - h_[i-1]), //TODO: abs??
       (0.5*cellSize_)/timeStep
     );
-    //TODO: calculate netupdates from result
+    //DONE: calculate netupdates from result
       hNetUpdatesLeft_[i - 1] = update.first.first - zB_[i - 1];
       hNetUpdatesRight_[i - 1] = update.second.first - zB_[i];
       huNetUpdatesLeft_[i - 1] = update.first.second - zB_[i - 1] * ul;
