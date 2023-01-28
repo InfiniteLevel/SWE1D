@@ -83,6 +83,8 @@ namespace Blocks {
     RealType* huNetUpdatesLeft_;
     RealType* huNetUpdatesRight_;
 
+    RealType surfacelevel_;
+
 
     unsigned int size_;
 

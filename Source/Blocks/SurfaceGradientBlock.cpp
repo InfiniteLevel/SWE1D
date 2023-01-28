@@ -58,6 +58,10 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, Re
   for (size_t i = 0; i < size_ + 2; ++i) {
       zB_[i] = -lowestBath + b_[i];
   }
+  for(size_t i = 1; i < size_ + 1; ++i){
+      surfacelevel_ += zB_[i] + h_[i];
+  }
+  surfacelevel_ /= size_;
 }
 
 /**
@@ -113,7 +117,7 @@ RealType Blocks::SurfaceGradientBlock::computeGradient(RealType left, RealType m
 
 RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
   constexpr RealType g{9.81};
-  constexpr RealType courantNumber{0.4}; // has to be between 0 and 1
+  constexpr RealType courantNumber{0.6}; // has to be between 0 and 1
   RealType  timestepDivisor = 0;
   for (unsigned int i = 1; i < size_ + 2; i++) {
     if (h_[i] > 0) {
@@ -130,21 +134,21 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
 
     //calculate h using sgm
       RealType leftGradient, rightGradient;
-      RealType etai = zB_[i];
+      RealType etai = zB_[i] + h_[i] - surfacelevel_;
 
-      RealType etaim1 = zB_[i - 1]; // naming convention: etaim1 is eta_(i-1), etaip1 is eta_(i+1) etc.
+      RealType etaim1 = zB_[i - 1] + h_[i-1] - surfacelevel_; // naming convention: etaim1 is eta_(i-1), etaip1 is eta_(i+1) etc.
       if(i == 1){
         //TODO: check this
         leftGradient = (etai - etaim1) / cellSize_;
       }else{
-        RealType etaim2 = zB_[i - 2];
+        RealType etaim2 = zB_[i - 2] + h_[i - 2] - surfacelevel_;
         leftGradient = computeGradient(etaim2,etaim1, etai, cellSize_);
       }
 
       if(i == size_ + 1){
         rightGradient = (etai - etaim1) / cellSize_;
       }else{
-        RealType etaip1 = zB_[i + 1];
+        RealType etaip1 = zB_[i + 1] + h_[i + 1] - surfacelevel_;
         rightGradient = computeGradient(etaim1, etai, etaip1, cellSize_);
       }
       //check indices from hereon
@@ -155,20 +159,22 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
     RealType ul = (h_[i-1] == 0) ? 0 : hu_[i-1]/h_[i-1];
     RealType ur = (h_[i] == 0) ? 0 : hu_[i] / h_[i];
 
+    RealType h0 = surfacelevel_ - 0.5 * (zB_[i] + zB_[i-1]);
+
     // Compute net updates
     Solvers::ExactSolver<RealType>::VecUpdate update = solver_.exactSolve(
       etaLeftEdge,
       etaRightEdge,
       ul,
       ur,
-      fabs(h_[i] - h_[i-1]), //TODO: abs??
+      h0, //TODO: abs??
       (0.5*cellSize_)/timeStep
     );
     //DONE: calculate netupdates from result
-      hNetUpdatesLeft_[i - 1] = update.first.first - zB_[i - 1];
-      hNetUpdatesRight_[i - 1] = update.second.first - zB_[i];
-      huNetUpdatesLeft_[i - 1] = update.first.second - zB_[i - 1] * ul;
-      huNetUpdatesRight_[i - 1] = update.second.second - zB_[i] * ur;
+      hNetUpdatesLeft_[i - 1] = update.first.first;
+      hNetUpdatesRight_[i - 1] = update.second.first;
+      huNetUpdatesLeft_[i - 1] = update.first.second;
+      huNetUpdatesRight_[i - 1] = update.second.second;
       hNetUpdatesLeft_[i - 1] /= g;
       hNetUpdatesRight_[i - 1] /= g;
       huNetUpdatesLeft_[i - 1] /= g;

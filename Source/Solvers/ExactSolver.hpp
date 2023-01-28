@@ -28,7 +28,7 @@ class ExactSolver{
         VecUpdate exactSolve(RT eta_L, RT eta_R, RT v_L, RT v_R, RT h_0, RT x_t){
             
             // TODO evaluate which accuracy is beneficial
-            RT eta = exactRiemannSolve::newton_solve(eta_L, eta_R, v_L, v_R, h_0, RT(0.1));
+            RT eta = exactRiemannSolve::newton_solve(eta_L, eta_R, v_L, v_R, h_0, RT(0.001));
             // possibly have to take the sqrt of eta (See eq. 21)
             
             RT v = RT(0.5) * (v_L + v_R) + RT(0.5) * 
@@ -72,8 +72,8 @@ class ExactSolver{
                 return shearWave;
             } else if (c_HL <= x_t && x_t <= c_TL) {
                 //eq 31
-                Vec2<RT> u_LFan{(1/9) * pow(v_L + 2 * sqrt(g * (eta_L + h_0)) - v, 2),
-                    (1/27) * (v_L + 2 * sqrt(g * (eta_L + h_0)) + 2 * v) * pow(v_L + 2 * sqrt(g * (eta_L + h_0)) - v, 2)};
+                Vec2<RT> u_LFan{pow(v_L + 2 * sqrt(g * (eta_L + h_0)) - v, 2)/9.0,
+                    (v_L + 2 * sqrt(g * (eta_L + h_0)) + 2 * v) * pow(v_L + 2 * sqrt(g * (eta_L + h_0)) - v, 2)/27.0};
                 return u_LFan;
             }else{
                 return u_L;
