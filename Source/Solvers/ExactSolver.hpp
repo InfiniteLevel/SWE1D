@@ -42,6 +42,7 @@ class ExactSolver{
     Vec2<RT> computeUL(RT eta, RT eta_L, RT v_L, RT v, RT h_0, RT x_t){
         // DONE replace with actual value of x/t for equ. 27 and following!
         constexpr RT g{9.81};
+        std::cout << "Left update: ";
         Vec2<RT> shearWave = Vec2<RT> {eta + h_0, (eta + h_0)*v} * g;
         Vec2<RT> u_L = Vec2<RT>{eta_L + h_0, (eta_L + h_0) * v_L} * g;
         if(eta > eta_L){
@@ -49,9 +50,11 @@ class ExactSolver{
             RT c_L = v_L - sqrt(g * (eta_L + h_0))* sqrt((((eta + h_0) + (eta_L + h_0)) * (eta + h_0))/(2 * std::pow(eta_L + h_0, 2)));
 
             if(c_L <= x_t && x_t <= v){
+              std::cout << "Case 1: SHEARWAVE" << std::endl;
                 return shearWave;
             }else{
                 #ifndef NDEBUG
+                std::cout << "Case 2: UR" << std::endl;
                 if(x_t > v){
                     std::cerr << "!unsupported case where x/t > v is used in computeUL\n";
                 }
@@ -69,13 +72,16 @@ class ExactSolver{
 
             // eq 30
             if (c_TL <= x_t && x_t <= v) {
+                std::cout << "Case 3: SHEARWAVE: " << shearWave.first << ", " << shearWave.second << std::endl;
                 return shearWave;
             } else if (c_HL <= x_t && x_t <= c_TL) {
                 //eq 31
                 Vec2<RT> u_LFan{pow(v_L + 2 * sqrt(g * (eta_L + h_0)) - v, 2)/9.0,
                     (v_L + 2 * sqrt(g * (eta_L + h_0)) + 2 * v) * pow(v_L + 2 * sqrt(g * (eta_L + h_0)) - v, 2)/27.0};
+                std::cout << "Case 4: ULFAN: " << u_LFan.first << ", " << u_LFan.second << std::endl;
                 return u_LFan;
             }else{
+                std::cout << "Case 5: UL: " << u_L.first << ", " << u_L.second << std::endl;
                 return u_L;
             }
         }
