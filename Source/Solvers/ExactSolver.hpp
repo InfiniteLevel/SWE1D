@@ -35,7 +35,7 @@ class ExactSolver{
                     (exactRiemannSolve::f(eta, eta_R, h_0) - exactRiemannSolve::f(eta, eta_L, h_0));
             
             //Switched the hand side computation out with a mirrored left hand side computation. Afterwards changed signedness of result. (-1*(computeUL))
-            return VecUpdate{computeUL(eta, eta_L, v_L, v, h_0, -x_t),RT{-1}*computeUL(eta, eta_R, v_R, v, h_0, -x_t)};
+            return VecUpdate{computeUL(eta, eta_L, v_L, v, h_0, -x_t),computeUR(eta, eta_R, v_R, v, h_0, x_t)};
         }
 
     private:
