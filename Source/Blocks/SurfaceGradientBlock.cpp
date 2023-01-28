@@ -161,7 +161,7 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
 
     RealType h0 = surfacelevel_ - 0.5 * (zB_[i] + zB_[i-1]);
 
-    std::cout << "Cell " << i << ": ";
+    std::cout << "Interface " << i << ": ";
     // Compute net updates
     Solvers::ExactSolver<RealType>::VecUpdate update = solver_.exactSolve(
       etaLeftEdge,
