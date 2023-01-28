@@ -86,6 +86,59 @@ class ExactSolver{
             }
         }
     }
+
+
+    Vec2<RT> computeUR(RT eta, RT eta_R, RT v_R, RT v, RT h_0, RT x_t){
+        // DONE replace with actual value of x/t for equ. 27 and following!
+        constexpr RT g{9.81};
+        std::cout << "Right update: ";
+        Vec2<RT> shearWave = Vec2<RT> {eta + h_0, (eta + h_0)*v} * g;
+        Vec2<RT> u_R = Vec2<RT>{eta_R + h_0, (eta_R + h_0) * v_R} * g;
+        if(eta < eta_R){
+            //eq 26,27
+            RT c_R = v_R + sqrt(g * (eta_R + h_0))* sqrt((((eta + h_0) + (eta_R + h_0)) * (eta + h_0))/(2 * std::pow(eta_R + h_0, 2)));
+
+            if(c_R >= x_t && x_t >= v){
+                std::cout << "Case 1: SHEARWAVE" << std::endl;
+                return shearWave;
+            }else{
+        #ifndef NDEBUG
+                if(x_t < v){
+                    std::cout << "Case 2: UR" << std::endl;
+
+                    std::cerr << "!unsupported case where x/t < v is used in computeUR\n";
+                }
+        #endif
+                return u_R;
+                //also called incase x_t < v
+            }
+        }
+        else{
+            //eq 28
+            RT c_HR = v_R + sqrt(g * (eta_R + h_0));
+
+            //eq 29
+            RT c_TR = v + sqrt(g * (eta + h_0));
+
+            // eq 30
+            if (c_TR >= x_t && x_t >= v) {
+                std::cout << "Case 3: SHEARWAVE: " << shearWave.first << ", " << shearWave.second << std::endl;
+
+                return shearWave;
+            } else if (c_HR >= x_t && x_t >= c_TR) {
+                std::cout << "Case 4: URFAN" << std::endl;
+
+                //eq 31
+                Vec2<RT> u_RFan{pow(v_R - 2 * sqrt(g * (eta_R + h_0)) + v, 2)/9.0,
+                                (v_R - 2 * sqrt(g * (eta_R + h_0)) - 2 * v) * pow(v_R - 2 * sqrt(g * (eta_R + h_0)) + v, 2)/27.0};
+                return u_RFan;
+            }else{
+                std::cout << "Case 5: UR: " << u_R.first << ", " << u_R.second << std::endl;
+
+                return u_R;
+            }
+        }
+    }
     
 };
 }
