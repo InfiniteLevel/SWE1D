@@ -35,7 +35,7 @@ class ExactSolver{
                     (exactRiemannSolve::f(eta, eta_R, h_0) - exactRiemannSolve::f(eta, eta_L, h_0));
             
             //Switched the hand side computation out with a mirrored left hand side computation. Afterwards changed signedness of result. (-1*(computeUL))
-            return VecUpdate{ computeUL(eta, eta_L, v_L, v, h_0, -x_t), computeUR(eta, eta_R, v_R, v, h_0, x_t)};
+            return VecUpdate{computeUL(eta, eta_L, v_L, v, h_0, -x_t), computeUR(eta, eta_R, v_R, v, h_0, x_t)};
         }
 
     private:
@@ -73,11 +73,12 @@ class ExactSolver{
             // eq 30
             if (c_TL <= x_t && x_t <= v) {
                 std::cout << "Case 3: SHEARWAVE: " << shearWave.first / 9.81 << ", " << shearWave.second / 9.81 << std::endl;
-                return shearWave - u_L;
+                return u_L - shearWave;
             } else if (c_HL <= x_t && x_t <= c_TL) {
                 //eq 31
-                Vec2<RT> u_LFan{pow(v_L + 2 * sqrt(g * (eta_L + h_0)) - v, 2)/9.0,
-                    -(v_L + 2 * sqrt(g * (eta_L + h_0)) + 2 * v) * pow(v_L + 2 * sqrt(g * (eta_L + h_0)) - v, 2)/27.0};
+                RT xhat_t = -fabs(x_t -v); //v davor
+                Vec2<RT> u_LFan{pow(v_L + 2 * sqrt(g * (eta_L + h_0)) - xhat_t, 2)/9.0,
+                                (v_L + 2 * sqrt(g * (eta_L + h_0)) + 2 * xhat_t) * pow(v_L + 2 * sqrt(g * (eta_L + h_0)) - xhat_t, 2)/27.0};
                 std::cout << "Case 4: ULFAN: " << u_LFan.first / 9.81 << ", " << u_LFan.second / 9.81<< std::endl;
                 return u_L - u_LFan;
             }else{
@@ -100,7 +101,7 @@ class ExactSolver{
 
             if(c_R >= x_t && x_t >= v){
                 std::cout << "Case 1: SHEARWAVE" << std::endl;
-                return u_R, shearWave;
+                return u_R - shearWave;
             }else{
         #ifndef NDEBUG
                 if(x_t < v){
@@ -127,10 +128,10 @@ class ExactSolver{
                 return u_R - shearWave;
             } else if (c_HR >= x_t && x_t >= c_TR) {
                 std::cout << "Case 4: URFAN" << std::endl;
-
+                RT xhat_t = fabs(x_t-v);
                 //eq 31
-                Vec2<RT> u_RFan{pow(v_R - 2 * sqrt(g * (eta_R + h_0)) + v, 2)/9.0,
-                                (v_R - 2 * sqrt(g * (eta_R + h_0)) - 2 * v) * pow(v_R - 2 * sqrt(g * (eta_R + h_0)) + v, 2)/27.0};
+                Vec2<RT> u_RFan{pow(v_R - 2 * sqrt(g * (eta_R + h_0)) + xhat_t, 2)/9.0,
+                                (v_R - 2 * sqrt(g * (eta_R + h_0)) - 2 * xhat_t) * pow(v_R - 2 * sqrt(g * (eta_R + h_0)) + xhat_t, 2)/27.0};
                 return u_R - u_RFan;
             }else{
                 std::cout << "Case 5: UR: " << u_R.first / 9.81 << ", " << u_R.second / 9.81 << std::endl;

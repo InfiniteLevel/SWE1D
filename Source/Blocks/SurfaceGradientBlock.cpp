@@ -188,8 +188,8 @@ void Blocks::SurfaceGradientBlock::updateUnknowns(RealType dt) {
   // Loop over all inner cells
   for (unsigned int i = 1; i < size_ + 1; i++) {
       if (h_[i] != 0) {
-        h_[i] -= dt / cellSize_ * (hNetUpdatesRight_[i - 1] + hNetUpdatesLeft_[i]);
-        hu_[i] -=  dt / cellSize_ *(huNetUpdatesRight_[i - 1] + huNetUpdatesLeft_[i]);
+        h_[i] -= /*dt / cellSize_ * */ (hNetUpdatesRight_[i - 1] + hNetUpdatesLeft_[i]);
+        hu_[i] -=  /*dt / cellSize_ * */(huNetUpdatesRight_[i - 1] + huNetUpdatesLeft_[i]);
       }
 
       if (h_[i] < 0) {
