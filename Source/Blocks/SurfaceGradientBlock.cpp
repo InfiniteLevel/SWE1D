@@ -117,7 +117,7 @@ RealType Blocks::SurfaceGradientBlock::computeGradient(RealType left, RealType m
 
 RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
   constexpr RealType g{9.81};
-  constexpr RealType courantNumber{0.6}; // has to be between 0 and 1
+  constexpr RealType courantNumber{0.7}; // has to be between 0 and 1
   RealType  timestepDivisor = 0;
   for (unsigned int i = 1; i < size_ + 2; i++) {
     if (h_[i] > 0) {
@@ -176,10 +176,10 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
       hNetUpdatesRight_[i - 1] = update.second.first;
       huNetUpdatesLeft_[i - 1] = update.first.second;
       huNetUpdatesRight_[i - 1] = update.second.second;
-      hNetUpdatesLeft_[i - 1] /= g;
-      hNetUpdatesRight_[i - 1] /= g;
-      huNetUpdatesLeft_[i - 1] /= g;
-      huNetUpdatesRight_[i - 1] /= g;
+      hNetUpdatesLeft_[i - 1] /= -g;
+      hNetUpdatesRight_[i - 1] /= -g;
+      huNetUpdatesLeft_[i - 1] /= -g;
+      huNetUpdatesRight_[i - 1] /= -g;
   }
   return timeStep;
 }

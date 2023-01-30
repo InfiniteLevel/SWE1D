@@ -2,6 +2,7 @@
 #include "Matrix2x2.hpp"
 #include <cmath>
 #include <cassert>
+#include <iostream>
 
 namespace Flux{
   /**
@@ -124,12 +125,12 @@ RT newton_solve(RT eta_L, RT eta_R, RT v_L, RT v_R,RT h_0, RT accuracy){
     
     for (size_t i = 0; i < maxIterations; ++i) {
       RT result = complete_function(eta,eta_L,eta_R,v_L,v_R,h_0);
-      if (std::abs(result) <= accuracy) {
+      if (fabs(result) <= accuracy) {
         return eta;
       }
       eta =  eta - (result / complete_function_derivative(eta,eta_L,eta_R,h_0));
     }
-
+    std::cout << "newton_solve didn't converge to the desired accuracy\n";
     return eta;
 }
   
