@@ -69,3 +69,5 @@ dkms.conf
 
 # IDE
 .vscode
+
+compile_commands.json

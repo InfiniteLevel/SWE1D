@@ -49,6 +49,7 @@
 #include "Tools/RealType.hpp"
 #include "Writers/ConsoleWriter.hpp"
 #include "Writers/VTKWriter.hpp"
+#include "Blocks/SurfaceGradientBlockFWave.hpp"
 
 int main(int argc, char** argv) {
   // Triggers signals on floating point errors, i.e. prohibits quiet NaNs and alike.

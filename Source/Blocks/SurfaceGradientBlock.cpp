@@ -42,7 +42,8 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, Re
   hu_(hu),
   b_(b),
   size_(size),
-  cellSize_(cellSize){
+  cellSize_(cellSize),
+  surfacelevel_{0.}{
 
   // Allocate net updates
   hNetUpdatesLeft_   = new RealType[size + 1];
@@ -71,7 +72,8 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, un
   h_(h),
   hu_(hu),
   size_(size),
-  cellSize_(cellSize) {
+  cellSize_(cellSize),
+  surfacelevel_{0.}{
   b_ = new RealType [size+2]{0.0};
 
   // Allocate net updates
@@ -80,6 +82,10 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, un
   huNetUpdatesLeft_  = new RealType[size + 1];
   huNetUpdatesRight_ = new RealType[size + 1];
   zB_ = new RealType[size + 2]{0.0};
+  for(size_t i = 1; i < size_ + 1; ++i){
+    surfacelevel_ += zB_[i] + h_[i];
+  }
+  surfacelevel_ /= size_;
 }
 
 Blocks::SurfaceGradientBlock::~SurfaceGradientBlock() {
@@ -128,6 +134,15 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
     throw std::domain_error("No water heights over 0 defined anywhere. No computations are possible!");
   }
   RealType timeStep = courantNumber * cellSize_ / timestepDivisor;
+
+  //Recalculate surfacelevel_ for each iteration to minimize absolute values from eta's
+  surfacelevel_ = 0;
+
+  for(size_t i = 1; i < size_ + 1; ++i){
+    surfacelevel_ += zB_[i] + h_[i];
+  }
+  surfacelevel_ /= size_;
+
 
   // Loop over all edges
   for (unsigned int i = 1; i < size_ + 2; i++) {
