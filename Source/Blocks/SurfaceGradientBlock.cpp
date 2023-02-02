@@ -42,8 +42,7 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, Re
   hu_(hu),
   b_(b),
   size_(size),
-  cellSize_(cellSize),
-  surfacelevel_{0.}{
+  cellSize_(cellSize){
 
   // Allocate net updates
   hNetUpdatesLeft_   = new RealType[size + 1];
@@ -59,10 +58,6 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, Re
   for (size_t i = 0; i < size_ + 2; ++i) {
       zB_[i] = -lowestBath + b_[i];
   }
-  for(size_t i = 1; i < size_ + 1; ++i){
-      surfacelevel_ += zB_[i] + h_[i];
-  }
-  surfacelevel_ /= size_;
 }
 
 /**
@@ -72,8 +67,7 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, un
   h_(h),
   hu_(hu),
   size_(size),
-  cellSize_(cellSize),
-  surfacelevel_{0.}{
+  cellSize_(cellSize){
   b_ = new RealType [size+2]{0.0};
 
   // Allocate net updates
@@ -82,10 +76,6 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, un
   huNetUpdatesLeft_  = new RealType[size + 1];
   huNetUpdatesRight_ = new RealType[size + 1];
   zB_ = new RealType[size + 2]{0.0};
-  for(size_t i = 1; i < size_ + 1; ++i){
-    surfacelevel_ += zB_[i] + h_[i];
-  }
-  surfacelevel_ /= size_;
 }
 
 Blocks::SurfaceGradientBlock::~SurfaceGradientBlock() {
@@ -135,13 +125,14 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
   }
   RealType timeStep = courantNumber * cellSize_ / timestepDivisor;
 
-  //Recalculate surfacelevel_ for each iteration to minimize absolute values from eta's
-  surfacelevel_ = 0;
+  //Recalculate stillWaterLevel for each iteration. The total water height H will be the water height if all the water
+  // was still (h) + deviation from that still water level (eta)
+  RealType stillWaterLevel = 0;
 
   for(size_t i = 1; i < size_ + 1; ++i){
-    surfacelevel_ += zB_[i] + h_[i];
+    stillWaterLevel += zB_[i] + h_[i];
   }
-  surfacelevel_ /= size_;
+  stillWaterLevel /= size_;
 
 
   // Loop over all edges
@@ -149,52 +140,47 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
 
     //calculate h using sgm
       RealType leftGradient, rightGradient;
-      RealType etai = zB_[i] + h_[i] - surfacelevel_;
+      RealType eta_i = zB_[i] + h_[i] - stillWaterLevel;
 
-      RealType etaim1 = zB_[i - 1] + h_[i-1] - surfacelevel_; // naming convention: etaim1 is eta_(i-1), etaip1 is eta_(i+1) etc.
+      RealType eta_im1 = zB_[i - 1] + h_[i-1] - stillWaterLevel; // naming convention: eta_im1 is eta_(i-1), etaip1 is eta_(i+1) etc.
       if(i == 1){
         //TODO: check this
-        leftGradient = (etai - etaim1) / cellSize_;
+        leftGradient = (eta_i - eta_im1) / cellSize_;
       }else{
-        RealType etaim2 = zB_[i - 2] + h_[i - 2] - surfacelevel_;
-        leftGradient = computeGradient(etaim2,etaim1, etai, cellSize_);
+        RealType eta_im2 = zB_[i - 2] + h_[i - 2] - stillWaterLevel;
+        leftGradient = computeGradient(eta_im2, eta_im1, eta_i, cellSize_);
       }
 
       if(i == size_ + 1){
-        rightGradient = (etai - etaim1) / cellSize_;
+        rightGradient = (eta_i - eta_im1) / cellSize_;
       }else{
-        RealType etaip1 = zB_[i + 1] + h_[i + 1] - surfacelevel_;
-        rightGradient = computeGradient(etaim1, etai, etaip1, cellSize_);
+        RealType eta_ip1 = zB_[i + 1] + h_[i + 1] - stillWaterLevel;
+        rightGradient = computeGradient(eta_im1, eta_i, eta_ip1, cellSize_);
       }
       //check indices from hereon
-      RealType etaLeftEdge = etaim1 + RealType(0.5) * cellSize_ * leftGradient;
-      RealType etaRightEdge = etai - RealType(0.5) * cellSize_ * rightGradient;
+      RealType etaLeftEdge = eta_im1 + RealType(0.5) * cellSize_ * leftGradient;
+      RealType etaRightEdge = eta_i - RealType(0.5) * cellSize_ * rightGradient;
       //DONE?: need to define the height and bathymetry next to the ghost cells, so that the gradient of eta can be calculated within the ghost layers, it might be possible to define the gradient there as constant, such that there is no slope in the ghost cells, since outward from there, no cells exist
     
     RealType ul = (h_[i-1] == 0) ? 0 : hu_[i-1]/h_[i-1];
     RealType ur = (h_[i] == 0) ? 0 : hu_[i] / h_[i];
 
-    RealType h0 = surfacelevel_ - 0.5 * (zB_[i] + zB_[i-1]);
+    RealType h0 = stillWaterLevel - 0.5 * (zB_[i] + zB_[i-1]);
 
     std::cout << "Interface " << i << ": ";
     // Compute net updates
-    Solvers::ExactSolver<RealType>::VecUpdate update = solver_.exactSolve(
+    Solvers::ExactSolver<RealType>::VecUpdate update = solver_.computeNetUpdates(
       etaLeftEdge,
       etaRightEdge,
       ul,
       ur,
-      h0, //TODO: abs??
-      (0.5*cellSize_)/timeStep
+      h0,
+      (0.5 * cellSize_) / timeStep,
+      hNetUpdatesLeft_[i - 1],
+      hNetUpdatesRight_[i - 1],
+      huNetUpdatesLeft_[i - 1],
+      huNetUpdatesRight_[i - 1]
     );
-    //DONE: calculate netupdates from result
-      hNetUpdatesLeft_[i - 1] = update.first.first;
-      hNetUpdatesRight_[i - 1] = update.second.first;
-      huNetUpdatesLeft_[i - 1] = update.first.second;
-      huNetUpdatesRight_[i - 1] = update.second.second;
-      hNetUpdatesLeft_[i - 1] /= -g;
-      hNetUpdatesRight_[i - 1] /= -g;
-      huNetUpdatesLeft_[i - 1] /= -g;
-      huNetUpdatesRight_[i - 1] /= -g;
   }
   return timeStep;
 }
@@ -203,8 +189,8 @@ void Blocks::SurfaceGradientBlock::updateUnknowns(RealType dt) {
   // Loop over all inner cells
   for (unsigned int i = 1; i < size_ + 1; i++) {
       if (h_[i] != 0) {
-        h_[i] -= /*dt / cellSize_ * */ (hNetUpdatesRight_[i - 1] + hNetUpdatesLeft_[i]);
-        hu_[i] -=  /*dt / cellSize_ * */(huNetUpdatesRight_[i - 1] + huNetUpdatesLeft_[i]);
+        h_[i] -= (hNetUpdatesRight_[i - 1] + hNetUpdatesLeft_[i]);
+        hu_[i] -= (huNetUpdatesRight_[i - 1] + huNetUpdatesLeft_[i]);
       }
 
       if (h_[i] < 0) {

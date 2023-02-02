@@ -25,7 +25,9 @@ class ExactSolver{
          * @param x_t (1/2??? * dx) / dt <-- TODO : Check this velocity computation
          * @return VecUpdate 
          */
-        VecUpdate exactSolve(RT eta_L, RT eta_R, RT v_L, RT v_R, RT h_0, RT x_t){
+        VecUpdate computeNetUpdates(RT eta_L, RT eta_R, RT v_L, RT v_R, RT h_0, RT x_t, RT& hNetUpdatesLeft,
+                                    RT& hNetUpdatesRight, RT& huNetUpdatesLeft, RT& huNetUpdatesRight){
+            RT g{9.81};
             
             // TODO evaluate which accuracy is beneficial
             RT eta = exactRiemannSolve::newton_solve(eta_L, eta_R, v_L, v_R, h_0, RT(0.000001));
@@ -35,7 +37,13 @@ class ExactSolver{
                     (exactRiemannSolve::f(eta, eta_R, h_0) - exactRiemannSolve::f(eta, eta_L, h_0));
             
             //Switched the hand side computation out with a mirrored left hand side computation. Afterwards changed signedness of result. (-1*(computeUL))
-            return VecUpdate{computeUL(eta, eta_L, v_L, v, h_0, -x_t), computeUR(eta, eta_R, v_R, v, h_0, x_t)};
+            Vec2<RT> leftUpdate = computeUL(eta, eta_L, v_L, v, h_0, -x_t);
+            Vec2<RT> rightUpdate = computeUR(eta, eta_R, v_R, v, h_0, x_t);
+            hNetUpdatesLeft = leftUpdate.first / g;
+            huNetUpdatesLeft = leftUpdate.second / g;
+            hNetUpdatesRight = rightUpdate.first / g;
+            huNetUpdatesRight = rightUpdate.second / g;
+            return VecUpdate{leftUpdate, rightUpdate};
         }
 
     private:
@@ -51,7 +59,7 @@ class ExactSolver{
 
             if(c_L <= x_t && x_t <= v){
               std::cout << "Case 1: SHEARWAVE" << std::endl;
-                return shearWave -u_L;
+                return u_L - shearWave;
             }else{
                 #ifndef NDEBUG
                 std::cout << "Case 2: UL" << std::endl;
@@ -59,7 +67,7 @@ class ExactSolver{
                     std::cerr << "!unsupported case where x/t > v is used in computeUL\n";
                 }
                 #endif
-                return u_L - u_L;
+                return Vec2<RT>(0.0, 0.0);
                 //also called incase x_t > v
             }
         }
@@ -73,7 +81,7 @@ class ExactSolver{
             // eq 30
             if (c_TL <= x_t && x_t <= v) {
                 std::cout << "Case 3: SHEARWAVE: " << shearWave.first / 9.81 << ", " << shearWave.second / 9.81 << std::endl;
-                return shearWave - u_L;
+                return u_L - shearWave;
             } else if (c_HL <= x_t && x_t <= c_TL) {
                 //eq 31
                 RT xhat_t = -fabs(x_t -v); //v davor
@@ -84,7 +92,7 @@ class ExactSolver{
                                 firstfactorMomentum * secondfactorMomentum / 27};
 
                 std::cout << "Case 4: ULFAN: " << u_LFan.first / 9.81 << ", " << u_LFan.second / 9.81<< std::endl;
-                return u_LFan- u_L;
+                return u_L - u_LFan;
             }else{
                 std::cout << "Case 5: UL: " << u_L.first / 9.81 << ", " << u_L.second / 9.81 << std::endl;
                 return Vec2<RT>{0,0}; //u_L - u_L
@@ -105,7 +113,7 @@ class ExactSolver{
 
             if(c_R >= x_t && x_t >= v){
                 std::cout << "Case 1: SHEARWAVE" << std::endl;
-                return shearWave - u_R;
+                return u_R - shearWave;
             }else{
         #ifndef NDEBUG
                 if(x_t < v){
@@ -114,7 +122,7 @@ class ExactSolver{
                     std::cerr << "!unsupported case where x/t < v is used in computeUR\n";
                 }
         #endif
-                return u_R - u_R;
+                return Vec2<RT>{0,0};
                 //also called incase x_t < v
             }
         }
@@ -129,18 +137,18 @@ class ExactSolver{
             if (c_TR >= x_t && x_t >= v) {
                 std::cout << "Case 3: SHEARWAVE: " << shearWave.first / 9.81 << ", " << shearWave.second / 9.81 << std::endl;
 
-                return shearWave - u_R;
+                return u_R - shearWave;
             } else if (c_HR >= x_t && x_t >= c_TR) {
                 std::cout << "Case 4: URFAN" << std::endl;
                 RT xhat_t = fabs(x_t-v);
                 //eq 31
                 Vec2<RT> u_RFan{pow(v_R - 2 * sqrt(g * (eta_R + h_0)) + xhat_t, 2)/9.0,
                                 (v_R - 2 * sqrt(g * (eta_R + h_0)) - 2 * xhat_t) * pow(v_R - 2 * sqrt(g * (eta_R + h_0)) + xhat_t, 2)/27.0};
-                return u_RFan - u_R;
+                return u_R - u_RFan;
             }else{
                 std::cout << "Case 5: UR: " << u_R.first / 9.81 << ", " << u_R.second / 9.81 << std::endl;
 
-                return u_R - u_R;
+                return Vec2<RT>{0,0};
             }
         }
     }
