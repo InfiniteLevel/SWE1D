@@ -36,7 +36,11 @@
 
 #pragma once
 
-#include "Solvers/ExactSolver.hpp"
+#if defined(ENABLE_EXACT_SGM_SOLVER)
+      #include "Solvers/ExactSolver.hpp"
+#elif defined(ENABLE_FWAVE_SGM_SOLVER)
+      #include "Solvers/FWaveSolver.hpp"
+#endif
 
 #include "Tools/RealType.hpp"
 #include <functional>
@@ -89,28 +93,79 @@ namespace Blocks {
     RealType cellSize_;
 
     /** The solver used in computeNumericalFluxes */
-    Solvers::ExactSolver<RealType> solver_;
+    #if defined(ENABLE_EXACT_SGM_SOLVER)
+      Solvers::ExactSolver<RealType> solver_;
+    #elif defined(ENABLE_FWAVE_SGM_SOLVER)
+      Solvers::FWaveSolver<RealType> solver_;
+    #endif
 
   public:
     /**
+     * @param h initial height array of size
+     * @param hu initial momentum array of size
+     * @param b initial bathymetry array of size
      * @param size Domain size (= number of cells) without ghost cells
      * @param cellSize Size of one cell
      */
     SurfaceGradientBlock(RealType* h, RealType* hu, RealType* b, unsigned int size, RealType cellSize);
+
+    /**
+     * @param h initial height array of size
+     * @param hu initial momentum array of size
+     * @param size Domain size (= number of cells) without ghost cells
+     * @param cellSize Size of one cell
+     */
     SurfaceGradientBlock(RealType* h, RealType* hu, unsigned int size, RealType cellSize);
+
     ~SurfaceGradientBlock();
 
     /**
-     * Computes the net-updates from the unknowns
-     *
-     * @return The maximum possible time step
+     * Limiter for gradients, used to eliminate oscillations. Variant: minmod
+     * @param a left gradient
+     * @param b right gradient
+     * @return The limited surface gradient
+     */
+    static RealType minmodLimiter(RealType a, RealType b);
+      
+
+    /**
+     * Limiter for gradients, used to eliminate oscillations. Variant: vanLeer
+     * @param a left gradient
+     * @param b right gradient
+     * @return The limited surface gradient
+     */
+    static RealType vanLeerLimiter(RealType a, RealType b);
+
+    /**
+     * Limiter for gradients, used to eliminate oscillations. Variant: superbee
+     * @param a left gradient
+     * @param b right gradient
+     * @return The limited surface gradient
+     */
+    static RealType superbeeLimiter(RealType a, RealType b);
+
+    /**
+     * @brief Computes gradient between three equidistant values. Used to compute gradient of one cell by comparing its
+     * value with the two neighboring cells.
+     * @param left Value of the cell left to our main cell
+     * @param middle Value of the main cell
+     * @param right Value of the cell right to our main cell
+     * @param distance Distance between cell centers
+     * @param limiter Function that is applied to the gradient of left cell to main cell and main cell to right cell
+     * @return Gradient
+     */
+    RealType computeGradient(RealType left, RealType middle, RealType right, RealType distance, std::function<RealType(RealType, RealType)> limiter);
+
+
+    /**
+     * Calculates the numerical fluxes using the surface gradient method in combination with an exact riemann solver, fills the net update arrays
+     * @return the timestep
      */
     RealType computeNumericalFluxes();
 
     /**
-     * Update the unknowns with the already computed net-updates
-     *
-     * @param dt Time step size
+     * Applies the net updates calculated in computeNumericalFluxes to h and hu arrays. Call computeNumericalFluxes beforehand
+     * @param dt timestep (unused for the Surface-Gradient-Block updates)
      */
     void updateUnknowns(RealType dt);
 
@@ -125,24 +180,10 @@ namespace Blocks {
      */
     void setRightReflectiveBoundaryConditions();
 
-    static RealType minmodLimiter(RealType a, RealType b);
-    static RealType vanLeerLimiter(RealType a, RealType b);
-    static RealType superbeeLimiter(RealType a, RealType b);
-    static RealType avgLimiter(RealType a, RealType b);
+
 
     
-    /**
-     * @brief Computes gradient between three equidistant values. Used to compute gradient of one cell by comparing its
-     * value with the two neighboring cells.
-     * @param left Value of the cell left to our main cell
-     * @param middle Value of the main cell
-     * @param right Value of the cell right to our main cell
-     * @param distance Distance between cell centers
-     * @param limiter Function that is applied to the gradient of left cell to main cell and main cell to right cell
-     * @return Gradient
-     */
-    RealType computeGradient(RealType left, RealType middle, RealType right, RealType distance, std::function<RealType(RealType, RealType)> limiter);
-
+    
   };
 
 } // namespace Blocks

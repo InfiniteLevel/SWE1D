@@ -20,5 +20,13 @@ if(ENABLE_SINGLE_PRECISION)
     target_compile_definitions(${META_PROJECT_NAME} PUBLIC ENABLE_SINGLE_PRECISION)
 endif()
 
+option(ENABLE_EXACT_SGM_SOLVER "Enables the exact Riemann solver for the surface gradient method" ON)
+
+if(ENABLE_EXACT_SGM_SOLVER)
+    target_compile_definitions(${META_PROJECT_NAME} PUBLIC ENABLE_EXACT_SGM_SOLVER)
+else()
+    target_compile_definitions(${META_PROJECT_NAME} PUBLIC ENABLE_FWAVE_SGM_SOLVER)
+endif()
+
 add_executable(${META_PROJECT_NAME}-Runner Main.cpp)
 target_link_libraries(${META_PROJECT_NAME}-Runner PRIVATE ${META_PROJECT_NAME})

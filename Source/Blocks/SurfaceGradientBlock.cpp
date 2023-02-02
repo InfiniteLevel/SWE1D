@@ -1,39 +1,3 @@
-/**
- * @file
- *  This file is part of SWE1D
- *
- *  SWE1D is free software: you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation, either version 3 of the License, or
- *  (at your option) any later version.
- *
- *  SWE1D is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with SWE1D.  If not, see <http://www.gnu.org/licenses/>.
- *
- *  Diese Datei ist Teil von SWE1D.
- *
- *  SWE1D ist Freie Software: Sie koennen es unter den Bedingungen
- *  der GNU General Public License, wie von der Free Software Foundation,
- *  Version 3 der Lizenz oder (nach Ihrer Option) jeder spaeteren
- *  veroeffentlichten Version, weiterverbreiten und/oder modifizieren.
- *
- *  SWE1D wird in der Hoffnung, dass es nuetzlich sein wird, aber
- *  OHNE JEDE GEWAEHELEISTUNG, bereitgestellt; sogar ohne die implizite
- *  Gewaehrleistung der MARKTFAEHIGKEIT oder EIGNUNG FUER EINEN BESTIMMTEN
- *  ZWECK. Siehe die GNU General Public License fuer weitere Details.
- *
- *  Sie sollten eine Kopie der GNU General Public License zusammen mit diesem
- *  Programm erhalten haben. Wenn nicht, siehe <http://www.gnu.org/licenses/>.
- *
- * @copyright 2013 Technische Universitaet Muenchen
- * @author Sebastian Rettenberger <rettenbs@in.tum.de>
- */
-
 #include "SurfaceGradientBlock.hpp"
 #include <stdexcept>
 
@@ -51,10 +15,13 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, Re
   huNetUpdatesRight_ = new RealType[size + 1];
   zB_ = new RealType[size + 2];
 
+
+  //calculate the lowest bathymetry as a base level for zB
   RealType lowestBath = std::numeric_limits<RealType>::max();
   for(size_t i = 0; i < size_ + 2; ++i){
     lowestBath = std::fmin(lowestBath, b_[i]);
   }
+  //calculate the zB values
   for (size_t i = 0; i < size_ + 2; ++i) {
       zB_[i] = -lowestBath + b_[i];
   }
@@ -75,6 +42,7 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, un
   hNetUpdatesRight_  = new RealType[size + 1];
   huNetUpdatesLeft_  = new RealType[size + 1];
   huNetUpdatesRight_ = new RealType[size + 1];
+  //as the bathymetry is zero everywhere, zB is too
   zB_ = new RealType[size + 2]{0.0};
 }
 
@@ -92,14 +60,10 @@ RealType Blocks::SurfaceGradientBlock::minmodLimiter(RealType a, RealType b){
 }
 
 RealType Blocks::SurfaceGradientBlock::vanLeerLimiter(RealType a, RealType b){
-  if(a ==0 && b == 0){
+  if(a == 0 && b == 0){
     return 0;
   }
   return (a*fabs(b) + fabs(a)*b)/(fabs(a) + fabs(b));
-}
-
-RealType Blocks::SurfaceGradientBlock::avgLimiter(RealType a, RealType b){
-  return (a + b) / 2;
 }
 
 RealType Blocks::SurfaceGradientBlock::superbeeLimiter(RealType a, RealType b) {
@@ -107,92 +71,137 @@ RealType Blocks::SurfaceGradientBlock::superbeeLimiter(RealType a, RealType b) {
   return s * fmax(fmax(0, fmin(2 * fabs(b), s * a)), fmin(fabs(b), 2 * s * a));
 }
 
-RealType Blocks::SurfaceGradientBlock::computeGradient(RealType left, RealType middle, RealType right, RealType distance, std::function<RealType(RealType, RealType)> limiter = Blocks::SurfaceGradientBlock::vanLeerLimiter){
+RealType Blocks::SurfaceGradientBlock::computeGradient(RealType left, RealType middle, RealType right, RealType distance,
+                                                       std::function<RealType(RealType, RealType)> limiter = Blocks::SurfaceGradientBlock::vanLeerLimiter){
   return limiter(((right - middle) / distance), ((middle - left) / distance));
 }
 
+
 RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
   constexpr RealType g{9.81};
+  // Calculation of time step before computation of net updates
   constexpr RealType courantNumber{0.7}; // has to be between 0 and 1
-  RealType  timestepDivisor = 0;
+  RealType timestepDenominator = 0;
   for (unsigned int i = 1; i < size_ + 2; i++) {
     if (h_[i] > 0) {
-      timestepDivisor = std::fmax(timestepDivisor, hu_[i]/h_[i] + sqrt(g * h_[i]));
+      timestepDenominator = std::fmax(timestepDenominator, hu_[i]/h_[i] + sqrt(g * h_[i]));
     }
   }
-  if (timestepDivisor == 0) {
+  if (timestepDenominator == 0) {
     throw std::domain_error("No water heights over 0 defined anywhere. No computations are possible!");
   }
-  RealType timeStep = courantNumber * cellSize_ / timestepDivisor;
+  RealType timeStep = courantNumber * cellSize_ / timestepDenominator;
 
-  //Recalculate stillWaterLevel for each iteration. The total water height H will be the water height if all the water
+  // Recalculate stillWaterLevel for each iteration. The total water height H will be the water height if all the water
   // was still (h) + deviation from that still water level (eta)
   RealType stillWaterLevel = 0;
-
   for(size_t i = 1; i < size_ + 1; ++i){
     stillWaterLevel += zB_[i] + h_[i];
   }
   stillWaterLevel /= size_;
 
 
+  /**
+   * Definition of variables for the Surface Gradient Method using the Exact Riemann Solver:
+   * zB - bathymetry as measured from the lowest sea-ground point in the simulation domain
+   * still water level - the line that the water surface would form if there was no motion in the water whatsoever
+   * h - the distance at a specific point between the bathymetry and the still water level
+   * eta - the deviation of the actual water height from the still water height at a specific point
+   * H = h + eta; the actual total water height at a specific point; this is saved in the h_ variable to stay consistent with other blocks
+   */
   // Loop over all edges
   for (unsigned int i = 1; i < size_ + 2; i++) {
-
-    //calculate h using sgm
       RealType leftGradient, rightGradient;
-      RealType eta_i = zB_[i] + h_[i] - stillWaterLevel;
+      RealType eta_i = zB_[i] + h_[i] - stillWaterLevel; // eta_i is the deviation from the still water level in cell i
 
-      RealType eta_im1 = zB_[i - 1] + h_[i-1] - stillWaterLevel; // naming convention: eta_im1 is eta_(i-1), etaip1 is eta_(i+1) etc.
+      /*
+       * Use the gradient between eta_(i-2), eta_(i-1) and eta_i to better estimate eta at the interface between
+       * cell i-1 and cell i from the left side
+       */
+      RealType eta_im1 = zB_[i - 1] + h_[i-1] - stillWaterLevel; // naming convention: eta_im1 is eta_(i-1), eta_ip1 is eta_(i+1) etc.
+      // Edge case for the ghost cell region on the left side of the computation domain: Use the gradient of the i-th and i-1st cell
       if(i == 1){
-        //TODO: check this
         leftGradient = (eta_i - eta_im1) / cellSize_;
       }else{
         RealType eta_im2 = zB_[i - 2] + h_[i - 2] - stillWaterLevel;
         leftGradient = computeGradient(eta_im2, eta_im1, eta_i, cellSize_);
       }
 
+      /*
+       * Use the gradient between eta_(i-1), eta_i and eta_(i+1) to better estimate eta at the interface between
+       * cell i-1 and cell i from the right side
+       */
+      // Edge case for the ghost cell region on the right side of the computation domain: Use the gradient of the i-th and i+1st cell
       if(i == size_ + 1){
         rightGradient = (eta_i - eta_im1) / cellSize_;
       }else{
         RealType eta_ip1 = zB_[i + 1] + h_[i + 1] - stillWaterLevel;
         rightGradient = computeGradient(eta_im1, eta_i, eta_ip1, cellSize_);
       }
-      //check indices from hereon
+
+      // Apply the gradients to eta_(i-1) and eta_i to better estimate eta at the cell interface from both sides
       RealType etaLeftEdge = eta_im1 + RealType(0.5) * cellSize_ * leftGradient;
       RealType etaRightEdge = eta_i - RealType(0.5) * cellSize_ * rightGradient;
-      //DONE?: need to define the height and bathymetry next to the ghost cells, so that the gradient of eta can be calculated within the ghost layers, it might be possible to define the gradient there as constant, such that there is no slope in the ghost cells, since outward from there, no cells exist
-    
-    RealType ul = (h_[i-1] == 0) ? 0 : hu_[i-1]/h_[i-1];
-    RealType ur = (h_[i] == 0) ? 0 : hu_[i] / h_[i];
 
-    RealType h0 = stillWaterLevel - 0.5 * (zB_[i] + zB_[i-1]);
+      // Calculate ul and ur, the velocities in the left and right cell, as they are needed as standalone values, without h in the exact solver
+      RealType ul = (h_[i-1] == 0) ? 0 : hu_[i-1]/h_[i-1];
+      RealType ur = (h_[i] == 0) ? 0 : hu_[i] / h_[i];
 
-    std::cout << "Interface " << i << ": ";
+      RealType h0 = stillWaterLevel - 0.5 * (zB_[i] + zB_[i-1]);
+#ifndef NDEBUG
+      std::cout << "Interface " << i << ": ";
+#endif
     // Compute net updates
-    Solvers::ExactSolver<RealType>::VecUpdate update = solver_.computeNetUpdates(
-      etaLeftEdge,
-      etaRightEdge,
-      ul,
-      ur,
-      h0,
-      (0.5 * cellSize_) / timeStep,
-      hNetUpdatesLeft_[i - 1],
-      hNetUpdatesRight_[i - 1],
-      huNetUpdatesLeft_[i - 1],
-      huNetUpdatesRight_[i - 1]
-    );
+    #if defined(ENABLE_EXACT_SGM_SOLVER)
+      solver_.computeNetUpdates(
+        etaLeftEdge,
+        etaRightEdge,
+        ul,
+        ur,
+        h0,
+        (0.5 * cellSize_) / timeStep,
+        hNetUpdatesLeft_[i - 1],
+        hNetUpdatesRight_[i - 1],
+        huNetUpdatesLeft_[i - 1],
+        huNetUpdatesRight_[i - 1]
+      );
+    #elif defined(ENABLE_FWAVE_SGM_SOLVER)
+      RealType maxEdgeSpeed = 0.0; // not used for calculation of time step in SGM
+      solver_.computeNetUpdates(
+        etaLeftEdge+h0,
+        etaRightEdge+h0,
+        (etaLeftEdge+h0)*ul,
+        (etaRightEdge+h0)*ur,
+        0,
+        0,
+        hNetUpdatesLeft_[i-1],
+        hNetUpdatesRight_[i-1],
+        huNetUpdatesLeft_[i-1],
+        huNetUpdatesRight_[i-1],
+        maxEdgeSpeed);
+    #endif
   }
   return timeStep;
 }
+
 
 void Blocks::SurfaceGradientBlock::updateUnknowns(RealType dt) {
   // Loop over all inner cells
   for (unsigned int i = 1; i < size_ + 1; i++) {
       if (h_[i] != 0) {
-        h_[i] -= (hNetUpdatesRight_[i - 1] + hNetUpdatesLeft_[i]);
-        hu_[i] -= (huNetUpdatesRight_[i - 1] + huNetUpdatesLeft_[i]);
+        #if defined(ENABLE_EXACT_SGM_SOLVER)
+          //Apply net updates by combining the left updates array at index i and right updates array at index i+1,
+          //as they describe the two interfaces of one cell. Centered discretization uses both interfaces for the inner cell
+          //the updates are not scaled with the timestep and cellsize, as the exact solver already factors that in
+          h_[i] -= (hNetUpdatesRight_[i - 1] + hNetUpdatesLeft_[i]);
+          hu_[i] -= (huNetUpdatesRight_[i - 1] + huNetUpdatesLeft_[i]);
+        #elif defined(ENABLE_FWAVE_SGM_SOLVER)
+          h_[i] -= dt / cellSize_ * (hNetUpdatesRight_[i - 1] + hNetUpdatesLeft_[i]);
+          hu_[i] -=  dt / cellSize_ *(huNetUpdatesRight_[i - 1] + huNetUpdatesLeft_[i]);
+        #endif
       }
 
+      //Sanity checks for non-negative heights/momenta as well as close-to-zero heights.
       if (h_[i] < 0) {
         h_[i] = hu_[i] = 0.0;
       } else if (h_[i] < 0.1) {
