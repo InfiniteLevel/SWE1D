@@ -37,7 +37,6 @@
 #pragma once
 
 #include "Solvers/FWaveSolver.hpp"
-
 #include "Tools/RealType.hpp"
 
 namespace Blocks {
