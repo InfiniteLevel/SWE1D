@@ -28,5 +28,11 @@ else()
     target_compile_definitions(${META_PROJECT_NAME} PUBLIC ENABLE_FWAVE_SGM_SOLVER)
 endif()
 
+option(ENABLE_SGM_BLOCK "Enables using the surface gradient block for computations. If set to off, the wave propagation block will be used instead" ON)
+
+if(ENABLE_SGM_BLOCK)
+    target_compile_definitions(${META_PROJECT_NAME} PUBLIC ENABLE_SGM_BLOCK)
+endif()
+
 add_executable(${META_PROJECT_NAME}-Runner Main.cpp)
 target_link_libraries(${META_PROJECT_NAME}-Runner PRIVATE ${META_PROJECT_NAME})

@@ -38,12 +38,13 @@
 #include <fenv.h>
 
 #include "Blocks/SurfaceGradientBlock.hpp"
+#include "Blocks/WavePropagationBlock.hpp"
 #include "Scenarios/DamBreakScenario.hpp"
-#include "Scenarios/ShockShockScenario.hpp"
 #include "Scenarios/RareRareScenario.hpp"
-#include "Scenarios/SuperCriticalFlowScenario.hpp"
-#include "Scenarios/SubCriticalFlowScenario.hpp"
 #include "Scenarios/RightWaveScenario.hpp"
+#include "Scenarios/ShockShockScenario.hpp"
+#include "Scenarios/SubCriticalFlowScenario.hpp"
+#include "Scenarios/SuperCriticalFlowScenario.hpp"
 #include "Tools/Args.hpp"
 #include "Tools/Logger.hpp"
 #include "Tools/RealType.hpp"
@@ -66,14 +67,13 @@ int main(int argc, char** argv) {
   // Momentum
   RealType* hu = new RealType[args.getSize() + 2];
   // Bathymetry
-  RealType* b = new RealType[args.getSize() +2];
+  RealType* b = new RealType[args.getSize() + 2];
 
   // Initialize water height and momentum
   for (unsigned int i = 0; i < args.getSize() + 2; i++) {
-    h[i] = scenario.getHeight(i);
+    h[i]  = scenario.getHeight(i);
     hu[i] = scenario.getMomentum(i);
-    b[i] = scenario.getBathymetry(i);
-
+    b[i]  = scenario.getBathymetry(i);
   }
 
   // Create a writer that is responsible printing out values
@@ -81,7 +81,11 @@ int main(int argc, char** argv) {
   Writers::VTKWriter     vtkWriter("SWE1D", scenario.getCellSize());
 
   // Helper class computing the wave propagation
-  Blocks::SurfaceGradientBlock wavePropagation(h, hu, b, args.getSize(), scenario.getCellSize());
+#if defined(ENABLE_SGM_BLOCK)
+  Blocks::SurfaceGradientBlock block(h, hu, b, args.getSize(), scenario.getCellSize());
+#else
+  Blocks::WavePropagationBlock block(h, hu, b, args.getSize(), scenario.getCellSize());
+#endif
 
   // Write initial data
   Tools::Logger::logger.info("Initial data");
@@ -96,13 +100,15 @@ int main(int argc, char** argv) {
     // Do one time step
 
     // Update boundaries
-    wavePropagation.setOutflowBoundaryConditions();
+    block.setOutflowBoundaryConditions();
 
     // Compute numerical flux on each edge
-    RealType maxTimeStep = wavePropagation.computeNumericalFluxes();
+    RealType maxTimeStep = block.computeNumericalFluxes();
+#ifndef NDEBUG
     std::cout << "computedFluxes \n";
+#endif
     // Update unknowns from net updates
-    wavePropagation.updateUnknowns(maxTimeStep);
+    block.updateUnknowns(maxTimeStep);
 
     Tools::Logger::logger
       << "Computing iteration " << i << " at time " << t << " with max. timestep " << maxTimeStep << std::endl;
