@@ -1,12 +1,13 @@
 #pragma once
+#include <cassert>
 #include <cmath>
+#include <iostream>
 #include <vector>
+
 #include "HelperFunctions.hpp"
 #include "Matrix2x2.hpp"
+#include "NewtonSolver.hpp"
 #include "Vec2.hpp"
-#include <cassert>
-#include <iostream>
-
 
 /**
  * Equation (x) or eq x refers to the x-th equation of the "Well-Balanced Finite-Volume Model for Long-Wave Runup" paper by Wei et al.
@@ -38,12 +39,12 @@ class ExactSolver{
 
             //eta=eta*
             //calculate the result of the equation (21) that determines eta*
-            RT eta = exactRiemannSolve::newton_solve(eta_L, eta_R, v_L, v_R, h_0, RT(0.000001));
+            RT eta = exactSolverNewtonScheme::newton_solve(eta_L, eta_R, v_L, v_R, h_0, RT(0.000001));
 
             //v=u*
             //calculate u* as specified in equation (24)
             RT v = RT(0.5) * (v_L + v_R) + RT(0.5) * 
-                    (exactRiemannSolve::f(eta, eta_R, h_0) - exactRiemannSolve::f(eta, eta_L, h_0));
+                    (exactSolverNewtonScheme::f(eta, eta_R, h_0) - exactSolverNewtonScheme::f(eta, eta_L, h_0));
             
             Vec2<RT> leftUpdate = computeUL(eta, eta_L, v_L, v, h_0, -x_t);
             Vec2<RT> rightUpdate = computeUR(eta, eta_R, v_R, v, h_0, x_t);
