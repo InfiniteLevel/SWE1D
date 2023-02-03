@@ -14,12 +14,17 @@ For a short introduction on how to generate, build and run a Docker container, r
 
 ## Tutorial
 ### Compilation
-As build system configurator we use CMake. To compile the code execute the following commands in this directory:
+As build system configurator we use CMake. This version of the SWE1D code contains multiple ways to simulate waves which
+have to be specified at compile time. Besides the WavePropagation block, a SurfaceGradient block may be used. The latter one
+uses the Surface Gradient Method (SGM) to approximate the movement of waves. If you choose to use the SGM, you can choose between
+either using an exact Riemann solver or the less computationally intensive approximation through an FWave solver. The options 
+have to be specified when running cmake. To compile the code execute the following commands in this directory:
 
 * Create a build directory: `mkdir build`. You can also choose any other name for your build directory.
 * Switch to this directory: `cd build`
 * (Optional): Choose the compiler being used (if you want to use a specific MPI compiler/version): `export CXX=mpic++`
-* Run CMake: `cmake ..` (this configures a `RelWithDebInfo` build, which is default. For a `Debug` build, run `cmake .. -DCMAKE_BUILD_TYPE=Debug`) and for a `Release` build, `cmake .. -DCMAKE_BUILD_TYPE=Release`. This is especially recommended in production and benchmark runs.
+* Run CMake: `cmake ..` (this configures a `RelWithDebInfo` build, which is default. For a `Debug` build, run `cmake .. -DCMAKE_BUILD_TYPE=Debug`) and for a `Release` build, `cmake .. -DCMAKE_BUILD_TYPE=Release`. This is especially recommended in production and benchmark runs. 
+* If you want to use the WavePropagation block for computations, you need to specify `cmake .. -DENABLE_SGM_BLOCK=OFF` as it is set to `ON` by default. Similarly, you need to specify `-DENABLE_EXACT_SGM_SOLVER=OFF` if you want to use the FWave solver inside the SGM block as it uses the exact Riemann solver by default.
 * For developing, consider `cmake .. -DENABLE_DEVELOPER_MODE=ON`. For an overview of all availble options, use `ccmake ..`
 * Run Make: `make` (or `make -j` for compiling with multiple cores)
 * Run `make help` to see all available targets to build.
