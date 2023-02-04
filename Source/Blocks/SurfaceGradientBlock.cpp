@@ -9,7 +9,8 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(
   hu_(hu),
   b_(b),
   size_(size),
-  cellSize_(cellSize) {
+  cellSize_(cellSize),
+  stillWaterLevel_(0.) {
 
   // Allocate net updates
   hNetUpdatesLeft_   = new RealType[size + 1];
@@ -27,6 +28,13 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(
   for (size_t i = 0; i < size_ + 2; ++i) {
     zB_[i] = -lowestBath + b_[i];
   }
+
+  // calculate still water level
+  // The total water height H will be the water height if all the water was still (h) + deviation from that still water level (eta)
+  for (size_t i = 1; i < size_ + 1; ++i) {
+    stillWaterLevel_ += zB_[i] + h_[i];
+  }
+  stillWaterLevel_ /= size_;
 }
 
 /**
@@ -36,7 +44,8 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, un
   h_(h),
   hu_(hu),
   size_(size),
-  cellSize_(cellSize) {
+  cellSize_(cellSize),
+  stillWaterLevel_(0.) {
   b_ = new RealType[size + 2]{0.0};
 
   // Allocate net updates
@@ -46,6 +55,13 @@ Blocks::SurfaceGradientBlock::SurfaceGradientBlock(RealType* h, RealType* hu, un
   huNetUpdatesRight_ = new RealType[size + 1];
   // as the bathymetry is zero everywhere, zB is too
   zB_ = new RealType[size + 2]{0.0};
+
+  // calculate still water level
+  // The total water height H will be the water height if all the water was still (h) + deviation from that still water level (eta)
+  for (size_t i = 1; i < size_ + 1; ++i) {
+    stillWaterLevel_ += zB_[i] + h_[i];
+  }
+  stillWaterLevel_ /= size_;
 }
 
 Blocks::SurfaceGradientBlock::~SurfaceGradientBlock() {
@@ -96,13 +112,6 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
   }
   RealType timeStep = courantNumber * cellSize_ / timestepDenominator;
 
-  // Recalculate stillWaterLevel for each iteration. The total water height H will be the water height if all the water
-  // was still (h) + deviation from that still water level (eta)
-  RealType stillWaterLevel = 0;
-  for (size_t i = 1; i < size_ + 1; ++i) {
-    stillWaterLevel += zB_[i] + h_[i];
-  }
-  stillWaterLevel /= size_;
 
   /**
    * Definition of variables for the Surface Gradient Method using the Exact Riemann Solver:
@@ -116,20 +125,20 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
   // Loop over all edges
   for (unsigned int i = 1; i < size_ + 2; i++) {
     RealType leftGradient, rightGradient;
-    RealType eta_i = zB_[i] + h_[i] - stillWaterLevel; // eta_i is the deviation from the still water level in cell i
+    RealType eta_i = zB_[i] + h_[i] - stillWaterLevel_; // eta_i is the deviation from the still water level in cell i
 
     /*
      * Use the gradient between eta_(i-2), eta_(i-1) and eta_i to better estimate eta at the interface between
      * cell i-1 and cell i from the left side
      */
-    RealType eta_im1 = zB_[i - 1] + h_[i - 1] - stillWaterLevel; // naming convention: eta_im1 is eta_(i-1), eta_ip1 is
+    RealType eta_im1 = zB_[i - 1] + h_[i - 1] - stillWaterLevel_; // naming convention: eta_im1 is eta_(i-1), eta_ip1 is
                                                                  // eta_(i+1) etc.
     // Edge case for the ghost cell region on the left side of the computation domain: Use the gradient of the i-th and
     // i-1st cell
     if (i == 1) {
       leftGradient = (eta_i - eta_im1) / cellSize_;
     } else {
-      RealType eta_im2 = zB_[i - 2] + h_[i - 2] - stillWaterLevel;
+      RealType eta_im2 = zB_[i - 2] + h_[i - 2] - stillWaterLevel_;
       leftGradient     = computeGradient(eta_im2, eta_im1, eta_i, cellSize_);
     }
 
@@ -142,7 +151,7 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
     if (i == size_ + 1) {
       rightGradient = (eta_i - eta_im1) / cellSize_;
     } else {
-      RealType eta_ip1 = zB_[i + 1] + h_[i + 1] - stillWaterLevel;
+      RealType eta_ip1 = zB_[i + 1] + h_[i + 1] - stillWaterLevel_;
       rightGradient    = computeGradient(eta_im1, eta_i, eta_ip1, cellSize_);
     }
 
@@ -155,7 +164,7 @@ RealType Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
     RealType ul = (h_[i - 1] == 0) ? 0 : hu_[i - 1] / h_[i - 1];
     RealType ur = (h_[i] == 0) ? 0 : hu_[i] / h_[i];
 
-    RealType h0 = stillWaterLevel - 0.5 * (zB_[i] + zB_[i - 1]);
+    RealType h0 = stillWaterLevel_ - 0.5 * (zB_[i] + zB_[i - 1]);
 #ifndef NDEBUG
     std::cout << "Interface " << i << ": ";
 #endif

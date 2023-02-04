@@ -91,6 +91,7 @@ namespace Blocks {
     unsigned int size_;
 
     RealType cellSize_;
+    RealType stillWaterLevel_;
 
 /** The solver used in computeNumericalFluxes */
 #if defined(ENABLE_EXACT_SGM_SOLVER)
